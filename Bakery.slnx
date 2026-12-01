@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bakery.Api/Bakery.Api.csproj" />
+    <Project Path="src/Bakery.Catalog/Bakery.Catalog.csproj" />
+    <Project Path="src/Bakery.Migrator/Bakery.Migrator.csproj" />
+    <Project Path="src/Bakery.Notifications/Bakery.Notifications.csproj" />
+    <Project Path="src/Bakery.Ordering/Bakery.Ordering.csproj" />
+    <Project Path="src/Bakery.Scheduling/Bakery.Scheduling.csproj" />
+    <Project Path="src/Bakery.Settings/Bakery.Settings.csproj" />
+    <Project Path="src/Bakery.SharedKernel/Bakery.SharedKernel.csproj" />
+    <Project Path="src/Bakery.Staff/Bakery.Staff.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bakery.SharedKernel.Tests/Bakery.SharedKernel.Tests.csproj" />
+    <Project Path="tests/Bakery.Api.IntegrationTests/Bakery.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Bakery.Api.Tests/Bakery.Api.Tests.csproj" />
+    <Project Path="tests/Bakery.Migrator.Tests/Bakery.Migrator.Tests.csproj" />
+  </Folder>
+</Solution>

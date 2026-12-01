@@ -1,0 +1,9 @@
+build/
+.svelte-kit/
+node_modules/
+bun.lock
+src/lib/api/schema.d.ts
+static/
+test-results/
+playwright-report/
+src/lib/styles/tokens.css

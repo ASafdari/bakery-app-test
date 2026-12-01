@@ -1,0 +1,32 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	request_body {
+		max_size 1MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Content-Security-Policy "frame-ancestors 'none'"
+		-Server
+	}
+
+	# Keycloak: only the bakery realm's OIDC endpoints and login pages. The master realm and the admin
+	# console are not exposed; reach them through an SSH tunnel to the host instead.
+	handle /auth/realms/bakery/* {
+		reverse_proxy keycloak:8080
+	}
+	handle /auth/resources/* {
+		reverse_proxy keycloak:8080
+	}
+
+	# Counter live updates go straight to the API (ADR 0004).
+	handle /live /live/* {
+		reverse_proxy api:8080
+	}
+
+	# Everything else is the BFF, including its own /auth/login, /auth/callback and /auth/logout.
+	handle {
+		reverse_proxy web:3000
+	}
+}

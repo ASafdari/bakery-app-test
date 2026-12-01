@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bakery.Api/Bakery.Api.csproj" />
+    <ProjectReference Include="../../src/Bakery.Migrator/Bakery.Migrator.csproj" />
+  </ItemGroup>
+</Project>

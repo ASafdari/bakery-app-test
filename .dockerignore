@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/node_modules
+web/.svelte-kit
+web/build
+docs
+.git
+.idea
+**/.env
+**/.env.*

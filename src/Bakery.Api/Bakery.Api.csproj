@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bakery.SharedKernel/Bakery.SharedKernel.csproj" />
+    <ProjectReference Include="../Bakery.Catalog/Bakery.Catalog.csproj" />
+    <ProjectReference Include="../Bakery.Scheduling/Bakery.Scheduling.csproj" />
+    <ProjectReference Include="../Bakery.Settings/Bakery.Settings.csproj" />
+    <ProjectReference Include="../Bakery.Ordering/Bakery.Ordering.csproj" />
+    <ProjectReference Include="../Bakery.Notifications/Bakery.Notifications.csproj" />
+    <ProjectReference Include="../Bakery.Staff/Bakery.Staff.csproj" />
+  </ItemGroup>
+</Project>

@@ -7,3 +7,10 @@ CLAUDE.local.md
 
 # UI screenshots
 docs/ui/shots/
+
+# .NET build output
+bin/
+obj/
+
+# Local secrets
+deploy/.env

@@ -1,0 +1,27 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml,svelte,ts,js,css,html,md}]
+indent_size = 2
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:suggestion
+dotnet_diagnostic.CA1848.severity = warning
+dotnet_diagnostic.CA2007.severity = none
+# CA1716: the design names the type `Error`; this C#-only codebase has no VB consumers.
+dotnet_diagnostic.CA1716.severity = none
+# CA1000: Result<T>.Ok / Result<T>.Fail are the design's factory API on the generic type.
+dotnet_diagnostic.CA1000.severity = none
+
+[tests/**.cs]
+# CA1707: test names follow the testing rules' behaviour style (Rejects_order_when_...).
+dotnet_diagnostic.CA1707.severity = none

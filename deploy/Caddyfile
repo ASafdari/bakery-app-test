@@ -1,0 +1,31 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	request_body {
+		max_size 1MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	# Keycloak: only the public OIDC endpoints and login pages. The admin console is not exposed;
+	# reach it through an SSH tunnel to the host instead.
+	handle /auth/realms/* {
+		reverse_proxy keycloak:8080
+	}
+	handle /auth/resources/* {
+		reverse_proxy keycloak:8080
+	}
+
+	# Counter live updates go straight to the API (ADR 0004).
+	handle /live* {
+		reverse_proxy api:8080
+	}
+
+	# Everything else is the BFF, including its own /auth/login, /auth/callback and /auth/logout.
+	handle {
+		reverse_proxy web:3000
+	}
+}

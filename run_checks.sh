@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Fast gates: build, lint, type-check, unit tests. No Docker. CI runs this plus the integration tests.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+echo "== design tokens"
+python3 -I tools/tokens.py docs/ui/tokens.json --css web/src/lib/styles/tokens.css --mockup-css docs/ui/tokens.css --check --verify
+
+echo "== .NET build"
+# -m:1: MSBuild worker nodes talk over local sockets, which the Claude Code sandbox blocks.
+dotnet build Bakery.slnx -m:1 -nodeReuse:false -warnaserror
+
+echo "== .NET format"
+if [ "${CI:-}" = "true" ]; then
+  dotnet format Bakery.slnx --verify-no-changes --no-restore
+else
+  # Full `dotnet format` loads projects over a socket; locally only whitespace is checked here.
+  dotnet format whitespace --folder --verify-no-changes --exclude web docs
+fi
+
+echo "== .NET unit tests"
+for project in tests/Bakery.SharedKernel.Tests tests/Bakery.Api.Tests tests/Bakery.Migrator.Tests; do
+  dotnet run --project "$project" --no-build -- -noColor
+done
+
+echo "== web"
+cd web
+bun install --frozen-lockfile
+bun run gen:api
+git diff --exit-code -- src/lib/api/schema.d.ts
+bun run check
+bun run lint
+bun run test
+bun run build

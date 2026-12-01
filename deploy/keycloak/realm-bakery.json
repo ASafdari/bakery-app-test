@@ -1,0 +1,208 @@
+{
+  "realm": "bakery",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 2592000,
+  "ssoSessionMaxLifespan": 2592000,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 900,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "roles": {
+    "realm": [
+      {
+        "name": "counter.read",
+        "description": "Permission counter.read"
+      },
+      {
+        "name": "counter.write",
+        "description": "Permission counter.write"
+      },
+      {
+        "name": "admin.catalog",
+        "description": "Permission admin.catalog"
+      },
+      {
+        "name": "admin.schedule",
+        "description": "Permission admin.schedule"
+      },
+      {
+        "name": "admin.settings",
+        "description": "Permission admin.settings"
+      },
+      {
+        "name": "admin.orders",
+        "description": "Permission admin.orders"
+      },
+      {
+        "name": "admin.staff",
+        "description": "Permission admin.staff"
+      },
+      {
+        "name": "owner",
+        "description": "Bakery owner: every permission",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "counter.read",
+            "counter.write",
+            "admin.catalog",
+            "admin.schedule",
+            "admin.settings",
+            "admin.orders",
+            "admin.staff"
+          ]
+        }
+      },
+      {
+        "name": "shop",
+        "description": "Shared counter account",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "counter.read",
+            "counter.write"
+          ]
+        }
+      }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "bakery-permissions",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "permissions",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "permissions",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "bakery-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "bakery-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "bakery-counter",
+      "name": "Bakery counter",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${OIDC_COUNTER_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${PUBLIC_ORIGIN}/auth/callback"
+      ],
+      "webOrigins": [
+        "${PUBLIC_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${PUBLIC_ORIGIN}/",
+        "client.session.idle.timeout": "2592000",
+        "client.session.max.lifespan": "2592000"
+      },
+      "defaultClientScopes": [
+        "profile",
+        "bakery-permissions"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "bakery-admin",
+      "name": "Bakery admin",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${OIDC_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${PUBLIC_ORIGIN}/auth/callback"
+      ],
+      "webOrigins": [
+        "${PUBLIC_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${PUBLIC_ORIGIN}/",
+        "client.session.idle.timeout": "1800",
+        "client.session.max.lifespan": "28800"
+      },
+      "defaultClientScopes": [
+        "profile",
+        "bakery-permissions"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "owner",
+      "enabled": true,
+      "firstName": "Bakery",
+      "lastName": "Owner",
+      "realmRoles": [
+        "owner"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${OWNER_INITIAL_PASSWORD}",
+          "temporary": true
+        }
+      ]
+    },
+    {
+      "username": "shop",
+      "enabled": true,
+      "firstName": "Counter",
+      "lastName": "Staff",
+      "realmRoles": [
+        "shop"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SHOP_INITIAL_PASSWORD}",
+          "temporary": true
+        }
+      ]
+    }
+  ]
+}

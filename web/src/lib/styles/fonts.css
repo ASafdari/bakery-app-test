@@ -1,0 +1,41 @@
+/* Approved fonts (docs/ui/brief.md): self-hosted, SIL OFL 1.1, latin subset. */
+@font-face {
+	font-family: 'Baloo 2';
+	font-style: normal;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url('/fonts/Baloo2-400-800.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/AtkinsonHyperlegible-400.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/AtkinsonHyperlegible-700.woff2') format('woff2');
+}
+/* Digits come from Baloo 2: Atkinson's slashed zero reads as code (approved deviation). */
+@font-face {
+	font-family: 'Atkinson Hyperlegible';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/Baloo2-400-800.woff2') format('woff2');
+	unicode-range: U+0030-0039;
+	size-adjust: 108%;
+}
+@font-face {
+	font-family: 'Atkinson Hyperlegible';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/Baloo2-400-800.woff2') format('woff2');
+	unicode-range: U+0030-0039;
+	size-adjust: 108%;
+}

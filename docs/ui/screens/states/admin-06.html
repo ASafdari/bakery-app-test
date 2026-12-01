@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin: reopen a date with orders · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../../fonts/app-fonts.css">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../app.css">
+</head><body>
+<style>
+.li.hr{grid-template-columns:8rem auto minmax(0,1fr);max-width:36rem}
+.li.hr .a{grid-row:auto;grid-column:2;justify-content:flex-start}
+.li.hr .d{grid-column:3}
+@container (max-width:30rem){.li.hr{grid-template-columns:minmax(0,1fr) auto}.li.hr .d{grid-column:1/-1}.li.hr .a{grid-column:2;grid-row:1}}
+</style><section class="state"><span class="state-label">State: reopen a date with orders</span>
+<header class="col top"><span class="brand">Mill Lane Bakery</span><a class='link' href='#'>Sign out</a></header><nav class="col nav" aria-label="Admin"><a href="#">Bread</a><a href="#">Hours and slots</a><a href="#" aria-current=page>Closed dates</a><a href="#">Orders</a><a href="#">Bakery details</a><a href="#">Staff devices</a></nav><main class="col"><div class="intro"><h1>Closed dates</h1><p>No slots are offered on these dates.</p></div><div class="cols"><section class="panel"><h2>Coming up</h2><ul class="list"><li class="li"><span class="t">Friday 25 December</span><span class="d">Christmas Day</span><span class="a"><button class="btn secondary">Reopen</button></span></li><li class="li"><span class="t">Saturday 26 December</span><span class="d"><span class="badge warn">2 orders to contact</span></span><span class="a"><button class="btn secondary">Reopen</button></span></li></ul><div class="alert warn" style="margin-top:var(--spacing-4)"><b>2 orders on Saturday 26 December are still reserved.</b><span>Let these customers know, or reopen the date:</span><span>Ana Ruiz · ana.ruiz@example.com · 06 1234 5678</span><span>Tom Becker · tom.b@example.com</span></div></section><aside class="panel"><h2>Close a date</h2><div class="fields"><label class="field"><span>Date</span><input class="input" value="31-12-2026"></label><label class="field"><span>Note for you <small>optional</small></span><input class="input" placeholder="New Year's Eve"></label><button class="btn primary block">Close this date</button></div></aside></div></main><div class="overlay"><div class="dialog" role="dialog" aria-labelledby="ro"><h2 id="ro">Reopen Saturday 26 December?</h2><p>Customers can book slots on this date again. The 2 orders already placed stay as they are.</p><div class="actions"><button class="btn secondary">Keep closed</button><button class="btn primary">Reopen date</button></div></div></div>
+</section>
+</body></html>

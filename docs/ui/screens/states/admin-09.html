@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin: bakery details, save error (AC-026) · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../../fonts/app-fonts.css">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../app.css">
+</head><body>
+<style>
+.li.hr{grid-template-columns:8rem auto minmax(0,1fr);max-width:36rem}
+.li.hr .a{grid-row:auto;grid-column:2;justify-content:flex-start}
+.li.hr .d{grid-column:3}
+@container (max-width:30rem){.li.hr{grid-template-columns:minmax(0,1fr) auto}.li.hr .d{grid-column:1/-1}.li.hr .a{grid-column:2;grid-row:1}}
+</style><section class="state"><span class="state-label">State: bakery details, save error (AC-026)</span>
+<header class="col top"><span class="brand">Mill Lane Bakery</span><a class='link' href='#'>Sign out</a></header><nav class="col nav" aria-label="Admin"><a href="#">Bread</a><a href="#">Hours and slots</a><a href="#">Closed dates</a><a href="#">Orders</a><a href="#" aria-current=page>Bakery details</a><a href="#">Staff devices</a></nav><main class="col"><div class="intro"><h1>Bakery details</h1><p>Shown on the order page, in emails and on the cancel page.</p></div><section class="panel listp"><div class="alert" role="alert" style="margin-bottom:var(--spacing-5)"><b>Details weren't saved.</b><span>The connection dropped. Your changes are still here. Save again.</span></div><div class="fields"><label class="field"><span>Bakery name</span><input class="input" value="Mill Lane Bakery"></label><label class="field"><span>Address</span><input class="input" value="Mill Lane 14, Amsterdam"></label><label class="field"><span>Phone</span><input class="input" value="020 555 0134"></label><label class="field"><span>Send emails from</span><input class="input" value="orders@example.com"></label><label class="field"><span>Time zone</span><select class="select"><option>Europe/Amsterdam</option></select></label><label class="field"><span>Date format</span><select class="select"><option>Saturday 28 November</option></select></label><label class="field"><span>Time format</span><select class="select"><option>24-hour (09:30)</option></select></label><label class="field"><span>Price format</span><select class="select"><option>€4.80</option></select></label><label class="field"><span>Privacy notice</span><textarea class="input">We use your name, email and phone only to prepare and hand over your order. We delete them 30 days after pickup.</textarea></label></div><div class="savebar"><button class="btn primary">Save details</button></div></section></main>
+</section>
+</body></html>

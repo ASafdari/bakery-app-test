@@ -1,0 +1,7 @@
+/* Fonts for the approved direction (B. Icing). Self-hosted, OFL, latin subset. */
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:400 800;font-display:swap;src:url(./Baloo2-400-800.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(./AtkinsonHyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(./AtkinsonHyperlegible-700.woff2) format("woff2")}
+/* Digits come from Baloo 2: Atkinson's slashed zero reads as code (judge round 1). */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(./Baloo2-400-800.woff2) format("woff2");unicode-range:U+0030-0039;size-adjust:108%}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(./Baloo2-400-800.woff2) format("woff2");unicode-range:U+0030-0039;size-adjust:108%}

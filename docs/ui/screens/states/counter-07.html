@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counter: collected list · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../../fonts/app-fonts.css">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../app.css">
+</head><body>
+<style>
+.chdr{background:var(--color-surface)}
+.live{display:inline-flex;align-items:center;gap:var(--spacing-2);font-weight:var(--font-weight-bold);color:var(--color-success)}
+.live .dot{width:var(--spacing-3);height:var(--spacing-3);border-radius:var(--radius-pill);background:var(--color-success)}
+.live.off{color:var(--color-warn)}.live.off .dot{background:var(--color-warn)}
+.cbar{display:grid;gap:var(--spacing-3);padding-bottom:var(--spacing-1)}
+.cbar .nav a{background:var(--color-quiet)}
+.cbar .nav a[aria-current="page"]{background:var(--color-brand)}
+.cwrap{display:grid;gap:var(--spacing-6);padding-top:var(--spacing-6)}
+.cwrap>*{min-width:0}
+.chead{display:flex;flex-wrap:wrap;align-items:center;gap:var(--spacing-2) var(--spacing-3);margin-bottom:var(--spacing-3)}
+.ctime{font-size:var(--text-4xl);line-height:1}
+.ccount{font:var(--font-weight-bold) var(--text-base)/var(--leading-body) var(--font-body);color:var(--color-muted)}
+.crows{list-style:none;padding:0 var(--spacing-4);background:var(--color-surface);border-radius:var(--radius-lg)}
+.cslot.is-next .crows{box-shadow:inset 0 0 0 var(--border-base) var(--color-brand)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--spacing-4);align-items:center;padding:var(--spacing-2) 0}
+.crow+.crow{border-top:var(--border-thin) solid var(--color-line)}
+.cwho{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--spacing-3);min-width:0}
+.cname{font:var(--font-weight-bold) var(--text-xl)/var(--leading-tight) var(--font-display);overflow-wrap:anywhere}
+.ccode{font-weight:var(--font-weight-bold);color:var(--color-brand)}
+.citems{grid-column:1;color:var(--color-text)}
+.ctotal{grid-column:1;font-weight:var(--font-weight-bold)}
+.crow>.btn,.crow>.cfail,.crow>.cact{grid-column:2;grid-row:1/span 3}
+.cact{display:flex;align-items:center;gap:var(--spacing-3)}
+.cfail{display:grid;justify-items:end;gap:var(--spacing-1)}
+.cnote{font-weight:var(--font-weight-bold)}
+.state:has(.toastbar) .cwrap{padding-bottom:calc(var(--spacing-16) * 2)}
+.chdr{container-type:inline-size}
+.cslot{max-width:calc(var(--size-list) + var(--spacing-16) * 3)}
+@media (max-width:599px){
+ .crow>.btn,.crow>.cfail,.crow>.cact{grid-column:1/-1;grid-row:auto}
+ .crow>.btn,.cfail,.cfail .btn{width:100%}
+ .cfail{justify-items:start}
+}
+@media (min-width:600px){
+ .crow{grid-template-columns:minmax(0,1fr) auto auto}
+ .cwho{grid-column:1}.citems{grid-column:1}.ctotal{grid-column:2;grid-row:1/span 2}
+ .crow>.btn,.crow>.cfail,.crow>.cact{grid-column:3;grid-row:1/span 2}
+ .crow .btn{min-width:calc(var(--spacing-16) * 2 + var(--spacing-8))}
+}
+@container (min-width:60rem){
+ .cbar{grid-template-columns:minmax(0,22rem) 1fr;align-items:start}
+}
+</style><section class="state"><span class="state-label">State: collected list</span>
+<div class="chdr"><header class="col top"><span class="brand">Mill Lane Bakery</span><span class="live"><span class="dot"></span>Live · updated 09:42</span></header><div class="col cbar"><div class="pw"><input class="input" aria-label="Find an order" placeholder="Name or code" value=""></div><nav class="nav" aria-label="Lists"><a href="#">To collect <span class="n">3</span></a><a href="#" aria-current="page">Collected <span class="n">2</span></a><a href="#">No-show <span class="n">0</span></a></nav></div></div><main class="col cwrap"><section class="cslot"><h2 class="chead"><span class="ctime">Collected today</span><span class="ccount">2 so far</span></h2><ul class="crows"><li class="crow"><div class="cwho"><span class="cname">Ana Ruiz</span><span class="ccode num">K7Q2</span></div><span class="citems">1 sourdough, 2 baguette, 1 cinnamon box</span><span class="ctotal num">€15.40</span><div class="cact"><span class="muted">at 09:41</span><button class="btn secondary">Undo</button></div></li><li class="crow"><div class="cwho"><span class="cname">Lena Vogel</span><span class="ccode num">H4TR</span></div><span class="citems">1 seeded rye</span><span class="ctotal num">€4.80</span><div class="cact"><span class="muted">at 08:12</span><button class="btn secondary">Undo</button></div></li></ul></section></main>
+</section>
+</body></html>

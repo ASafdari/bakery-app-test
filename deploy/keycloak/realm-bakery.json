@@ -139,7 +139,8 @@
         "profile",
         "bakery-permissions"
       ],
-      "optionalClientScopes": []
+      "optionalClientScopes": [],
+      "fullScopeAllowed": false
     },
     {
       "clientId": "bakery-admin",
@@ -168,7 +169,8 @@
         "profile",
         "bakery-permissions"
       ],
-      "optionalClientScopes": []
+      "optionalClientScopes": [],
+      "fullScopeAllowed": false
     }
   ],
   "users": [
@@ -202,6 +204,27 @@
           "value": "${SHOP_INITIAL_PASSWORD}",
           "temporary": true
         }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "bakery-counter",
+      "roles": [
+        "counter.read",
+        "counter.write"
+      ]
+    },
+    {
+      "client": "bakery-admin",
+      "roles": [
+        "counter.read",
+        "counter.write",
+        "admin.catalog",
+        "admin.schedule",
+        "admin.settings",
+        "admin.orders",
+        "admin.staff"
       ]
     }
   ]

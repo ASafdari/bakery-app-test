@@ -17,5 +17,9 @@ public readonly record struct Result<T>
 
     public static Result<T> Ok(T value) => new(value, null);
 
-    public static Result<T> Fail(Error error) => new(default, error);
+    public static Result<T> Fail(Error error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return new(default, error);
+    }
 }

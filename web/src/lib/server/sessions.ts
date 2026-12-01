@@ -25,6 +25,7 @@ export type NewSession = Omit<Session, 'id'> & { refreshToken: string | null; id
 
 export async function createSession(s: NewSession): Promise<Session> {
 	const id = newSessionId();
+	await db().query('DELETE FROM web_sessions.sessions WHERE session_expires_at < now()');
 	await db().query(
 		`INSERT INTO web_sessions.sessions
 		 (id, subject, client, permissions, access_token, refresh_token, id_token, access_expires_at, session_expires_at)
@@ -101,6 +102,8 @@ export async function revokeAllFor(subject: string): Promise<number> {
 export type PendingLogin = { state: string; codeVerifier: string; nonce: string; client: OidcClient; returnTo: string };
 
 export async function saveLogin(l: PendingLogin): Promise<void> {
+	// Abandoned logins expire after 10 minutes; clear them here so anonymous calls can't grow the table.
+	await db().query("DELETE FROM web_sessions.logins WHERE created_at < now() - interval '10 minutes'");
 	await db().query(
 		'INSERT INTO web_sessions.logins (state, code_verifier, nonce, client, return_to) VALUES ($1, $2, $3, $4, $5)',
 		[l.state, l.codeVerifier, l.nonce, l.client, l.returnTo]

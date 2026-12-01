@@ -16,6 +16,7 @@ dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:warning
 csharp_style_var_for_built_in_types = true:suggestion
 dotnet_diagnostic.CA1848.severity = warning
+# CA2007: ASP.NET Core and console hosts have no SynchronizationContext, so ConfigureAwait(false) adds noise only.
 dotnet_diagnostic.CA2007.severity = none
 # CA1716: the design names the type `Error`; this C#-only codebase has no VB consumers.
 dotnet_diagnostic.CA1716.severity = none

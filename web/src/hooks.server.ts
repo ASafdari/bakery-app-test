@@ -3,7 +3,7 @@ import * as client from 'openid-client';
 import { SESSION_COOKIE, sessionCookieOptions } from '#lib/server/auth.ts';
 import { oidc } from '#lib/server/oidc.ts';
 import { expiryFrom, permissionsFrom } from '#lib/server/tokens.ts';
-import { sessionState } from '#lib/server/session-state.ts';
+import { onRefreshFailure, sessionState } from '#lib/server/session-state.ts';
 import { deleteSession, getRefreshToken, getSession, updateTokens } from '#lib/server/sessions.ts';
 
 /** Loads the session for every request and refreshes its tokens server-side when needed. */
@@ -50,9 +50,20 @@ async function refresh(id: string, which: 'counter' | 'admin') {
 			...expiry
 		});
 		return getSession(id);
-	} catch {
-		// Revoked by the owner (AC-025), idle too long, or Keycloak said no: sign the device out.
-		await deleteSession(id);
-		return null;
+	} catch (failure) {
+		const action = onRefreshFailure(failure);
+		// No tokens or personal data in the log; the request's trace id ties it to the rest.
+		console.error('Token refresh failed', {
+			client: which,
+			action,
+			error: failure instanceof Error ? failure.name : 'unknown'
+		});
+		if (action === 'sign-out') {
+			// Revoked by the owner (AC-025), idle too long, or past the session limit.
+			await deleteSession(id);
+			return null;
+		}
+		// Keycloak or the network is having a moment: keep the device signed in and retry next request.
+		return getSession(id);
 	}
 }

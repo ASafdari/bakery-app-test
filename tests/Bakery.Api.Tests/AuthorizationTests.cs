@@ -29,5 +29,18 @@ public sealed class AuthorizationTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(["counter.read", "counter.write"], me.Permissions);
     }
 
+    [Theory]
+    [InlineData(ApiFactory.Issuer, "some-other-api")]
+    [InlineData("https://elsewhere.test/realms/bakery", ApiFactory.Audience)]
+    public async Task Rejects_a_token_for_another_audience_or_issuer(string issuer, string audience)
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ApiFactory.TokenFrom(issuer, audience, "shop-1", "counter.read"));
+
+        var response = await client.GetAsync(Me, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     private sealed record MeResponse(string Subject, string[] Permissions);
 }

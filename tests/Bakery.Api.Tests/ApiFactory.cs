@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,8 +15,8 @@ namespace Bakery.Api.Tests;
 /// <summary>Hosts the API in memory with a local signing key instead of Keycloak and an unreachable database.</summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
-    private const string Issuer = "https://keycloak.test/realms/bakery";
-    private const string Audience = "bakery-api";
+    public const string Issuer = "https://keycloak.test/realms/bakery";
+    public const string Audience = "bakery-api";
     private static readonly SymmetricSecurityKey Key = new(Encoding.UTF8.GetBytes("test-signing-key-that-is-long-enough-for-hs256"));
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -27,23 +28,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
-                options.Authority = null;
-                options.Configuration = new OpenIdConnectConfiguration(); // no metadata fetch from Keycloak
-                options.ConfigurationManager = null;
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidIssuer = Issuer,
-                    ValidAudience = Audience,
-                    IssuerSigningKey = Key,
-                };
+                // Swap only where keys come from: issuer and audience checks stay as Program.cs configures them.
+                var metadata = new OpenIdConnectConfiguration { Issuer = Issuer };
+                metadata.SigningKeys.Add(Key);
+                options.Configuration = metadata;
+                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
             }));
     }
 
-    public static string Token(string subject, params string[] permissions)
+    public static string Token(string subject, params string[] permissions) => TokenFrom(Issuer, Audience, subject, permissions);
+
+    public static string TokenFrom(string issuer, string audience, string subject, params string[] permissions)
     {
         var claims = new List<Claim> { new("sub", subject) };
         claims.AddRange(permissions.Select(p => new Claim("permissions", p)));
-        var token = new JwtSecurityToken(Issuer, Audience, claims, expires: DateTime.UtcNow.AddMinutes(5),
+        var token = new JwtSecurityToken(issuer, audience, claims, expires: DateTime.UtcNow.AddMinutes(5),
             signingCredentials: new SigningCredentials(Key, SecurityAlgorithms.HmacSha256));
         return new JwtSecurityTokenHandler().WriteToken(token);
     }

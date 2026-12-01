@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	authorizationParams,
 	clientForPath,
 	newSessionId,
 	requirePermission,
@@ -39,16 +40,26 @@ describe('clientForPath', () => {
 });
 
 describe('safeReturnTo', () => {
+	const origin = 'https://bakery.test';
+
 	it.each(['/admin', '/counter?q=ana', '/admin/bread#top'])('keeps a same-site path %s', (path) => {
-		expect(safeReturnTo(path)).toBe(path);
+		expect(safeReturnTo(path, origin)).toBe(path);
 	});
 
-	it.each(['https://evil.test/', '//evil.test/x', '/\\evil.test', 'javascript:alert(1)', '', null])(
-		'replaces an unsafe target %s with /',
-		(target) => {
-			expect(safeReturnTo(target)).toBe('/');
-		}
-	);
+	it.each([
+		'https://evil.test/',
+		'//evil.test/x',
+		'/\\evil.test',
+		'\\evil.test',
+		'/\t/evil.test',
+		'/\n/evil.test',
+		decodeURIComponent('/%09/evil.test'),
+		'javascript:alert(1)',
+		'',
+		null
+	])('replaces an unsafe target %j with /', (target) => {
+		expect(safeReturnTo(target, origin)).toBe('/');
+	});
 });
 
 describe('requirePermission', () => {
@@ -58,6 +69,13 @@ describe('requirePermission', () => {
 				status: 303,
 				location: '/auth/login?client=counter&returnTo=%2Fcounter%3Fq%3Dana'
 			})
+		);
+	});
+
+	it('sends a counter session to the admin sign-in when it opens an admin page', () => {
+		const counter = { ...session(['counter.read']), client: 'counter' as const };
+		expect(() => requirePermission(event('/admin', counter), 'admin.catalog')).toThrow(
+			expect.objectContaining({ status: 303, location: '/auth/login?client=admin&returnTo=%2Fadmin' })
 		);
 	});
 
@@ -90,5 +108,15 @@ describe('sessions', () => {
 			sameSite: 'lax',
 			expires
 		});
+	});
+});
+
+describe('authorizationParams', () => {
+	it('makes the owner enter the password at every admin sign-in, so the 30-minute idle limit holds', () => {
+		expect(authorizationParams('admin')).toEqual({ prompt: 'login' });
+	});
+
+	it('lets the counter tablet use its long-lived sign-in', () => {
+		expect(authorizationParams('counter')).toEqual({});
 	});
 });

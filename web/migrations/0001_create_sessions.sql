@@ -26,12 +26,7 @@ CREATE TABLE web_sessions.logins (
     created_at     timestamptz NOT NULL DEFAULT now()
 );
 
--- The BFF's own role may use this schema; nothing else is granted to it (no access to module schemas).
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bakery_web') THEN
-        GRANT USAGE ON SCHEMA web_sessions TO bakery_web;
-        GRANT SELECT, INSERT, UPDATE, DELETE ON web_sessions.sessions, web_sessions.logins TO bakery_web;
-    END IF;
-END
-$$;
+-- The BFF's own role may use this schema and nothing else. deploy/postgres/init.sh creates the role;
+-- if it is missing this fails, so the migration is not recorded as applied half-done.
+GRANT USAGE ON SCHEMA web_sessions TO bakery_web;
+GRANT SELECT, INSERT, UPDATE, DELETE ON web_sessions.sessions, web_sessions.logins TO bakery_web;

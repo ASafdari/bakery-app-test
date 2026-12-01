@@ -520,3 +520,4 @@ None. Answers recorded 2026-12-01 under "Decisions from review".
 | Q6 | Backups | Not implemented for now. Accepted risk: losing the host or disk loses orders and settings. |
 | Q7 | Time-zone change with future orders | Blocked while reserved orders exist on future dates (spec AC-028). |
 | Q8 | Self-hosted Keycloak vs "never host our own identity server" | Keep self-hosted Keycloak; the repo owner accepts it as an exception to that rule (ADR 0002). |
+| Q9 | QS-006 lockout per account and IP, but Keycloak locks per account | Per account only (spec QS-006 changed 2026-12-01). Accepted risk: deliberate lockout of the shared shop account. |

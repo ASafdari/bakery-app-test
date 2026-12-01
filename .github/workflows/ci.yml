@@ -40,6 +40,4 @@ jobs:
 
       # Same pinned container and command as the CLAUDE.md rows, so baselines match.
       - name: Visual tests (web)
-        run: |
-          docker build -t bakery-visual -f tests/visual/Dockerfile tests/visual
-          docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE":/work -w /work/web bakery-visual bun run test:visual
+        run: tests/visual/run.sh

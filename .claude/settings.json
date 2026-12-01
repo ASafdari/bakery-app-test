@@ -19,9 +19,8 @@
     "excludedCommands": [
       "dotnet run --project tests/Bakery.Api.IntegrationTests",
       "dotnet run --project tests/Bakery.Api.IntegrationTests *",
-      "docker build -t bakery-visual -f tests/visual/Dockerfile tests/visual",
-      "docker run --rm --shm-size=1g -v * -w /work/web bakery-visual bun run test:visual",
-      "docker run --rm --shm-size=1g -v * -w /work/web bakery-visual bun run test:visual *"
+      "tests/visual/run.sh",
+      "tests/visual/run.sh *"
     ]
   },
   "hooks": {

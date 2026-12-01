@@ -5,15 +5,15 @@
      change. -->
 
 - **Phase:** build
-- **State:** in progress (slice 0 PR awaiting push)
+- **State:** in progress (slice 0 merged)
 - **Feature:** Bakery pre-orders · spec `docs/spec.md` · design `docs/design.md`
 - **Approvals:** Spec approved 2026-11-23 · UI approved 2026-12-01 · Design approved 2026-12-01 · Test report pending
-- **Slice PRs:** none
-- **Next step:** Finish slice 0 review, open its PR, then re-run `/repo-setup`.
-- **Accepted risks:** one host, no backups, no telemetry export (design Q1, Q5, Q6).
+- **Slice PRs:** slice 0 walking skeleton · https://github.com/ASafdari/bakery-app-test/pull/5 · merged
+- **Next step:** Re-run `/repo-setup` (CI, Stop hook, sandbox exclusion for Docker tests, branch protection), then `/build` slice 1.
+- **Accepted risks:** one host, no backups, no telemetry export, per-account lockout (design Q1, Q5, Q6, Q9).
 
 ## Open decisions
-- QS-006 says lockout is "per account and IP"; Keycloak locks the account for every IP, so anyone can keep the shared shop account locked. Accept per-account lockout, or add per-IP limits at Caddy? (owner: repo owner, blocks: nothing yet)
+- None.
 
 ## Notes that must survive
 - Repo config is bootstrapped without commands. Re-run `/repo-setup` once the first

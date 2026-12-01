@@ -20,13 +20,19 @@ approved UI `docs/ui/`.
 | Design tokens: regenerate | `python3 -I tools/tokens.py docs/ui/tokens.json --css web/src/lib/styles/tokens.css --mockup-css docs/ui/tokens.css --check` |
 | Design tokens: verify (CI) | `python3 -I tools/tokens.py docs/ui/tokens.json --css web/src/lib/styles/tokens.css --mockup-css docs/ui/tokens.css --check --verify` |
 | Start the stack (Docker) | `docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build` |
+| Visual tests: web (pinned container) | `tests/visual/run.sh` |
+| Update web baselines | `tests/visual/run.sh --update-snapshots` |
 | Fast gates (Stop hook; no Docker) | `./run_checks.sh` |
-| All gates (what CI runs) | `./run_checks.sh` then `dotnet run --project tests/Bakery.Api.IntegrationTests` |
-<!-- TODO: re-run /repo-setup to add the visual-test rows, settings allow rules, Stop hook and CI. -->
+| All gates (what CI runs) | `./run_checks.sh` then `dotnet run --project tests/Bakery.Api.IntegrationTests` then the visual-test row |
+<!-- TODO: slice 1 decides how the visual container reaches a running app (webServer in playwright.config.ts). -->
 
 Run the integration-test and `docker` commands each as their own Bash call: no `&&`,
-`cd`, redirect or `$(...)`, so they match `sandbox.excludedCommands` once `/repo-setup`
-adds it.
+`cd`, redirect or `$(...)`. Only then do they match `sandbox.excludedCommands` and run
+outside the sandbox, where Docker is reachable.
+
+Visual baselines are only ever rendered by the container rows above, never on the
+host: host fonts and antialiasing differ from CI's. `test:visual` is
+`playwright test --grep @visual`; the e2e row uses `--grep-invert @visual`.
 
 ## Boundaries
 - `src/Bakery.<Module>/`: each module owns one Postgres schema and reaches other modules

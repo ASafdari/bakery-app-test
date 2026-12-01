@@ -183,9 +183,10 @@ orders have already been handed over.
   never shown as saved · Measure: offline indicator within 5 s
 - **QS-006** security: brute-force protection
   Stimulus: repeated failed sign-ins to the shop or owner account · Environment:
-  internet-facing · Response: after 5 failed attempts for the same account and IP
-  address within 15 minutes, further attempts are refused · Measure: refused for 15
-  minutes
+  internet-facing · Response: after 5 failed attempts for the same account within 15
+  minutes, further attempts for that account are refused from every address · Measure:
+  refused for 15 minutes. Accepted risk: anyone can keep an account locked by failing on
+  purpose.
 - **QS-007** accessibility: customer site
   Stimulus: a customer uses a screen reader or keyboard only · Environment: phone and
   desktop browsers · Response: they can place an order · Measure: WCAG 2.2 AA, no failures
@@ -235,3 +236,4 @@ formats).
 - 2026-11-23: approved.
 - 2026-12-01: added AC-027 (owner price entry accepts a comma or a dot), decided by the repo owner after UI review.
 - 2026-12-01: added AC-028 (time zone locked while future orders exist), decided by the repo owner during design review (design Q7).
+- 2026-12-01: QS-006 lockout is per account only, not per account and IP (repo owner decision; Keycloak's brute-force detection works per account).

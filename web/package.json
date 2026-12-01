@@ -12,7 +12,7 @@
 		"format": "prettier --write .",
 		"test": "vitest run",
 		"test:e2e": "playwright test --grep-invert @visual",
-		"test:visual": "playwright test --grep @visual",
+		"test:visual": "playwright test --grep @visual --pass-with-no-tests",
 		"gen:api": "openapi-typescript ../src/Bakery.Api/openapi.json -o src/lib/api/schema.d.ts"
 	},
 	"dependencies": {

@@ -148,6 +148,10 @@ orders have already been handed over.
   / Then the confirmation email, the cancel page and the customer pages use them, slot
   times and cutoffs are interpreted in that timezone, and the order page links to the
   privacy notice.
+- **AC-028** Time zone can't change while future orders exist
+  Given reserved orders exist with a pickup date after today / When the owner tries to
+  change the bakery's time zone / Then the change is refused and the owner is told how
+  many future orders block it. Other settings save as normal.
 
 ### Privacy
 - **AC-030** Delete a customer's data on request
@@ -230,3 +234,4 @@ formats).
 - 2026-11-23: resolved Q17 (English UI and emails).
 - 2026-11-23: approved.
 - 2026-12-01: added AC-027 (owner price entry accepts a comma or a dot), decided by the repo owner after UI review.
+- 2026-12-01: added AC-028 (time zone locked while future orders exist), decided by the repo owner during design review (design Q7).

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin: bread list (AC-020) · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../../fonts/app-fonts.css">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../app.css">
+</head><body>
+<style>
+.li.hr{grid-template-columns:8rem auto minmax(0,1fr);max-width:36rem}
+.li.hr .a{grid-row:auto;grid-column:2;justify-content:flex-start}
+.li.hr .d{grid-column:3}
+@container (max-width:30rem){.li.hr{grid-template-columns:minmax(0,1fr) auto}.li.hr .d{grid-column:1/-1}.li.hr .a{grid-column:2;grid-row:1}}
+</style><section class="state"><span class="state-label">State: bread list (AC-020)</span>
+<header class="col top"><span class="brand">Mill Lane Bakery</span><a class='link' href='#'>Sign out</a></header><nav class="col nav" aria-label="Admin"><a href="#" aria-current=page>Bread</a><a href="#">Hours and slots</a><a href="#">Closed dates</a><a href="#">Orders</a><a href="#">Bakery details</a><a href="#">Staff devices</a></nav><main class="col"><div class="intro"><h1>Bread</h1><p>What customers can reserve. Hidden bread stays on orders already placed.</p></div><section class="panel listp"><div class="row" style="justify-content:space-between;margin-bottom:var(--spacing-2)"><h2>4 products</h2><button class="btn primary">Add bread</button></div><ul class="list"><li class="li"><span class="t">Country sourdough</span><span class="d"><span class="num">€5.20 · up to 6 per order</span></span><span class="a"><span class="badge ok">On sale</span><button class="btn secondary">Edit</button></span></li><li class="li"><span class="t">Seeded rye</span><span class="d"><span class="num">€4.80 · up to 6 per order</span></span><span class="a"><span class="badge ok">On sale</span><button class="btn secondary">Edit</button></span></li><li class="li"><span class="t">Baguette</span><span class="d"><span class="num">€1.90 · up to 24 per order</span></span><span class="a"><span class="badge ok">On sale</span><button class="btn secondary">Edit</button></span></li><li class="li"><span class="t">Stollen</span><span class="d"><span class="num">€14.00 · up to 2 per order</span></span><span class="a"><span class="badge off">Hidden</span><button class="btn secondary">Edit</button></span></li></ul></section></main>
+</section>
+</body></html>

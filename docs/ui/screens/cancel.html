@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cancel · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../fonts/app-fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<section class="state"><span class="state-label">State: confirm (AC-009)</span>
+<header class="col narrow top"><span class="brand">Mill Lane Bakery</span></header><main class="col narrow"><section class="panel stack"><h1>Cancel your order?</h1><div><span class="slip"><small>Order code</small><b>K7Q2</b></span></div><p class="display" style="font-size:var(--text-xl)">Saturday 28 November, 09:30</p><ul class="lines"><li><span>1 × Country sourdough</span><span>€5.20</span></li><li><span>2 × Baguette</span><span>€3.80</span></li><li><span>1 × Cinnamon buns, box of 4</span><span>€6.40</span></li></ul><p class="total"><span>Pay at pickup</span><b>€15.40</b></p><p>You can cancel online until Friday 27 November, 18:00. Your pickup time goes back to other customers.</p><div class="actions"><button class="btn danger">Cancel order</button><a class="btn quiet" href="#">Keep my order</a></div></section></main>
+</section>
+<section class="state"><span class="state-label">State: cancelled</span>
+<header class="col narrow top"><span class="brand">Mill Lane Bakery</span></header><main class="col narrow"><section class="panel stack"><h1>Your order is cancelled</h1><div><span class="slip"><small>Order code</small><b>K7Q2</b></span></div><p class="display" style="font-size:var(--text-xl)">Saturday 28 November, 09:30</p><p>That pickup time is free for someone else. There's nothing to pay.</p><div class="actions"><a class="btn primary" href="#">Order again</a></div></section></main>
+</section>
+<section class="state"><span class="state-label">State: past the cutoff</span>
+<header class="col narrow top"><span class="brand">Mill Lane Bakery</span></header><main class="col narrow"><section class="panel stack"><h1>It's too late to cancel online</h1><div><span class="slip"><small>Order code</small><b>K7Q2</b></span></div><p class="display" style="font-size:var(--text-xl)">Saturday 28 November, 09:30</p><p>Online cancelling closed on Friday 27 November at 18:00. Call the bakery with your order code and we'll sort it out.</p><div class="actions"><a class="btn primary" href="#">Call 020 555 0134</a></div></section></main>
+</section>
+<section class="state"><span class="state-label">State: link not valid</span>
+<header class="col narrow top"><span class="brand">Mill Lane Bakery</span></header><main class="col narrow"><section class="panel stack"><h1>This link doesn't work</h1><p>Your email app may have broken the link. Open it again from your confirmation email, or call the bakery.</p><div class="actions"><a class="btn primary" href="#">Call 020 555 0134</a><a class="btn quiet" href="#">Go to the order page</a></div></section></main>
+</section>
+<section class="state"><span class="state-label">State: long names and large numbers</span>
+<header class="col narrow top"><span class="brand">Bakkerij De Gouden Korenschoof en Banketbakkerij Van der Heijden-Smit</span></header><main class="col narrow"><section class="panel stack"><h1>Cancel your order?</h1><div><span class="slip"><small>Order code</small><b>K7Q2</b></span></div><p class="display" style="font-size:var(--text-xl)">Saturday 28 November, 09:30</p><ul class="lines"><li><span>120 × Wholemeal spelt, walnut and fig sourdough with a rosemary crust</span><span>€1,536.00</span></li><li><span>48 × Baguette</span><span>€91.20</span></li></ul><p class="total"><span>Pay at pickup</span><b>€1,627.20</b></p><p>You can cancel online until Friday 27 November, 18:00. Your pickup time goes back to other customers.</p><div class="actions"><button class="btn danger">Cancel order</button><a class="btn quiet" href="#">Keep my order</a></div></section></main>
+</section>
+<p class="col" style="padding-top:var(--spacing-6);padding-bottom:var(--spacing-6)">200 % text states are in <code>states/cancel-NN.html</code>: 200 % text.</p>
+</body></html>

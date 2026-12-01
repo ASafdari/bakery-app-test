@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../fonts/app-fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<section class="state"><span class="state-label">State: staff, default (AC-016)</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Counter</b></span></div><h1>Sign in to start the day</h1><label class="field"><span>Password</span><span class="pw"><input class="input" type="password" value=""><button class="btn ghost reveal" type="button">Show</button></span></label><button class="btn primary block lg">Sign in</button><p class="hint">This tablet stays signed in for 30 days.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: password field focused</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Counter</b></span></div><h1>Sign in to start the day</h1><label class="field"><span>Password</span><span class="pw"><input class="input is-focus" type="password" value=""><button class="btn ghost reveal" type="button">Show</button></span></label><button class="btn primary block lg">Sign in</button><p class="hint">This tablet stays signed in for 30 days.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: signing in</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Counter</b></span></div><h1>Sign in to start the day</h1><label class="field"><span>Password</span><span class="pw"><input class="input" type="password" value="secret12" disabled><button class="btn ghost reveal" type="button" disabled>Show</button></span></label><button class="btn primary block lg" aria-busy="true">Signing in…</button><p class="hint">This tablet stays signed in for 30 days.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: wrong password</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Counter</b></span></div><h1>Sign in to start the day</h1><div class="alert" role="alert"><b>That password didn't work.</b><span>Ask the owner for the shop password.</span></div><label class="field has-err"><span>Password</span><span class="pw"><input class="input" type="password" value="secret12"><button class="btn ghost reveal" type="button">Show</button></span></label><button class="btn primary block lg">Sign in</button><p class="hint">This tablet stays signed in for 30 days.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: throttled (QS-006)</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Counter</b></span></div><h1>Sign in to start the day</h1><div class="alert warn" role="alert"><b>Too many tries.</b><span>You can try again at 10:42.</span></div><label class="field"><span>Password</span><span class="pw"><input class="input" type="password" value="" disabled><button class="btn ghost reveal" type="button" disabled>Show</button></span></label><button class="btn primary block lg" disabled>Try again at 10:42</button><p class="hint">This tablet stays signed in for 30 days.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: owner (AC-023)</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Owner</b></span></div><h1>Sign in to manage the shop</h1><label class="field"><span>Password</span><span class="pw"><input class="input" type="password" value=""><button class="btn ghost reveal" type="button">Show</button></span></label><button class="btn primary block lg">Sign in</button><p class="hint">Sign out when you use a shared device.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: owner, wrong password</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Owner</b></span></div><h1>Sign in to manage the shop</h1><div class="alert" role="alert"><b>That password didn't work.</b><span>Check it and try again.</span></div><label class="field has-err"><span>Password</span><span class="pw"><input class="input" type="password" value="secret12"><button class="btn ghost reveal" type="button">Show</button></span></label><button class="btn primary block lg">Sign in</button><p class="hint">Sign out when you use a shared device.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: owner, throttled (QS-006)</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Mill Lane Bakery</small><b style="font-size:var(--text-2xl);letter-spacing:0">Owner</b></span></div><h1>Sign in to manage the shop</h1><div class="alert warn" role="alert"><b>Too many tries.</b><span>You can try again at 10:42.</span></div><label class="field"><span>Password</span><span class="pw"><input class="input" type="password" value="" disabled><button class="btn ghost reveal" type="button" disabled>Show</button></span></label><button class="btn primary block lg" disabled>Try again at 10:42</button><p class="hint">Sign out when you use a shared device.</p></section></main>
+</section>
+<section class="state"><span class="state-label">State: long bakery name</span>
+<main class="col narrow center" style="padding-top:var(--spacing-8)"><section class="panel stack"><div><span class="slip"><small>Bakkerij De Gouden Korenschoof en Banketbakkerij Van der Heijden-Smit</small><b style="font-size:var(--text-2xl);letter-spacing:0">Counter</b></span></div><h1>Sign in to start the day</h1><label class="field"><span>Password</span><span class="pw"><input class="input" type="password" value=""><button class="btn ghost reveal" type="button">Show</button></span></label><button class="btn primary block lg">Sign in</button><p class="hint">This tablet stays signed in for 30 days.</p></section></main>
+</section>
+<p class="col" style="padding-top:var(--spacing-6);padding-bottom:var(--spacing-6)">200 % text states are in <code>states/sign-in-NN.html</code>: 200 % text.</p>
+</body></html>

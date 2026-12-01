@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction C. Enamel · Bakery pre-orders</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);color:var(--ink);font:400 var(--fs-body)/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:var(--w-display);line-height:1.1;color:var(--ink)}
+h1{font-size:var(--fs-h1)} h2{font-size:var(--fs-h2)} h3{font-size:var(--fs-small);font-family:var(--f-body);font-weight:600;color:var(--muted)}
+h2 small{display:block;font:400 var(--fs-small)/1.4 var(--f-body);color:var(--muted);margin-top:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;flex-wrap:wrap}
+.brand{font:var(--w-display) 20px/1.1 var(--f-display)}
+.hours{font-size:var(--fs-small);color:var(--muted)}
+.order{max-width:1200px;margin:0 auto;padding:8px 20px 40px}
+.intro{padding:16px 0 24px;max-width:36rem}
+.intro p{margin-top:10px;color:var(--muted)}
+.cols{display:grid;gap:24px}
+.pick{display:grid;gap:28px;min-width:0}.cols>*,.blk{min-width:0}
+.blk h2{margin-bottom:14px}
+.products{list-style:none;padding:0;display:grid}
+.prod{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:14px 0}
+.pinfo{display:grid;gap:2px;min-width:0}
+.pname{font-weight:600}
+.pdesc{font-size:var(--fs-small);color:var(--muted)}
+.price{font-variant-numeric:tabular-nums;font-weight:600}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button,.add{width:44px;height:44px;border:0;font-size:22px;line-height:1;display:grid;place-items:center}
+.stepper output{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.day{flex:0 0 auto;display:grid;justify-items:center;gap:0;min-width:64px;padding:10px 8px;border:2px solid var(--line);background:var(--card)}
+.day span{font-size:var(--fs-small)} .day b{font-size:20px;font-variant-numeric:tabular-nums}
+.day i{font-style:normal;font-size:12px;color:var(--muted)}
+.day:disabled{opacity:1;color:var(--muted);background:transparent;border-style:dashed;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{display:grid;justify-items:start;padding:12px 14px;border:2px solid var(--line);background:var(--card);text-align:left}
+.slot b{font-size:20px;font-variant-numeric:tabular-nums}
+.slot i{font-style:normal;font-size:var(--fs-small);color:var(--muted)}
+.slot:disabled{background:transparent;color:var(--muted);cursor:not-allowed;border-style:dashed}
+.slot:disabled b{text-decoration:line-through;text-decoration-thickness:2px}
+.fields{display:grid;gap:16px;max-width:30rem}
+.field{display:grid;gap:6px}
+.field>span{font-weight:600}
+.field small{font-weight:400;color:var(--muted)}
+.field input{font:inherit;color:var(--ink);padding:12px 14px;border:2px solid var(--line);background:var(--card);min-height:48px}
+.field input::placeholder{color:var(--muted)}
+.field.has-err input{border-color:var(--danger)}
+.field em{font-style:normal;font-size:var(--fs-small);color:var(--danger);font-weight:600}
+.bag{padding:20px;display:grid;gap:12px;align-content:start}
+.lines{list-style:none;padding:0;display:grid;gap:6px}
+.lines li,.total{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.total{padding-top:10px;border-top:2px solid var(--line)}
+.total b{font-size:var(--fs-h2);font-family:var(--f-display)}
+.when{font-weight:600}
+.fine{font-size:var(--fs-small);color:var(--muted)}
+.btn{border:0;padding:14px 22px;font-weight:700;min-height:48px}
+.btn.primary{background:var(--brand);color:var(--on-brand)}
+.btn.secondary{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
+.btn:disabled{background:var(--quiet);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.kit{max-width:1200px;margin:0 auto;padding:32px 20px 64px;border-top:2px solid var(--line)}
+.kit>h2{margin-bottom:20px}
+.kit-grid{display:grid;gap:24px}
+.kit-cell h3{margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.toast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;background:var(--ink);color:var(--page);max-width:26rem}
+.link{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px}
+.alert{padding:14px 16px;border-left:6px solid var(--danger);background:var(--danger-bg);color:var(--ink);max-width:30rem}
+.crow{display:grid;grid-template-columns:auto 1fr auto;gap:8px 16px;align-items:center;padding:14px 16px;background:var(--card);border:2px solid var(--line)}
+.ctime{font:var(--w-display) 28px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.cwho{display:grid}.cname{font-weight:700;font-size:20px}.ccode{font-size:var(--fs-small);color:var(--muted);font-variant-numeric:tabular-nums}
+.citems{grid-column:1/-1;color:var(--muted)}
+.ctotal{font-weight:700;font-variant-numeric:tabular-nums}
+.crow .btn{grid-column:1/-1}
+.empty{padding:24px;border:2px dashed var(--line);max-width:26rem}
+.etitle{font:var(--w-display) var(--fs-h2)/1.2 var(--f-display);margin-bottom:6px}
+@media (min-width:700px){
+ .crow{grid-template-columns:auto 12rem 1fr auto auto}.citems{grid-column:auto}.crow .btn{grid-column:auto}
+ .slots{grid-template-columns:repeat(5,1fr)}
+}
+@media (min-width:960px){
+ .cols{grid-template-columns:1fr 22rem;align-items:start;gap:48px}
+ .bag{position:sticky;top:16px}
+ .kit-grid{grid-template-columns:repeat(3,1fr)} .kit-cell.wide{grid-column:1/-1}
+ .top{padding:20px 32px}.order,.kit{padding-left:32px;padding-right:32px}
+}
+
+:root{--page:#FFFFFF;--card:#FFFFFF;--quiet:#E3EBFF;--hi:#FF8A1F;--brand:#1B45C4;--on-brand:#FFFFFF;--ink:#13204A;--muted:#56627F;--line:#C9D5F5;--focus:#13204A;--danger:#C62828;--danger-bg:#FDECEC;
+--f-display:"Archivo",sans-serif;--f-body:"Archivo",sans-serif;--w-display:800;--fs-h1:44px;--fs-h2:22px;--fs-body:17px;--fs-small:15px}
+h1,h2,.brand,.ctime,.slot b,.day b,.total b,.etitle{font-stretch:125%}
+.top{background:var(--brand);color:var(--on-brand);margin:12px;border-radius:14px}
+.top .brand{color:var(--on-brand)}.top .hours{color:var(--quiet)}
+.prod{border-bottom:1px solid var(--line)}
+.add,.stepper button{border-radius:8px;background:var(--quiet);color:var(--brand);font-weight:800}
+.day,.slot{border-radius:8px;border-color:var(--line)}
+.slots{gap:6px}
+.slot{padding:14px 12px}
+.slot{min-width:0}.slot b{font-size:24px;font-weight:800;letter-spacing:-.01em}@media (min-width:700px){.slot b{font-size:30px}}
+.day.is-on,.slot.is-on{background:var(--hi);border-color:var(--hi);color:var(--ink)}
+.slot.is-on i{color:var(--ink)}
+.field input{border-radius:8px;border-color:var(--line)}
+.bag{background:var(--quiet);border-radius:14px}
+.btn{border-radius:10px}
+.toast,.alert,.crow,.empty{border-radius:10px}
+.ctime{font-size:34px}
+@media (min-width:960px){.pick{grid-template-columns:1fr}.slots{grid-template-columns:repeat(5,1fr)}}
+</style></head><body>
+<header class="top">
+  <span class="brand">Mill Lane Bakery</span>
+  <span class="hours">Open today 07:00–18:00</span>
+</header>
+<main class="order">
+  <section class="intro">
+    <h1>Reserve your bread</h1>
+    <p>Choose your loaves and a pickup time. You pay at the counter when you collect.</p>
+  </section>
+  <div class="cols">
+    <div class="pick">
+      <section class="blk">
+        <h2>Bread</h2>
+        <ul class="products">
+          <li class="prod"><div class="pinfo"><span class="pname">Country sourdough</span><span class="pdesc">Long-fermented, dark crust</span></div><span class="price">€5.20</span>
+            <div class="stepper"><button aria-label="One fewer Country sourdough">−</button><output>1</output><button aria-label="One more Country sourdough">+</button></div></li>
+          <li class="prod"><div class="pinfo"><span class="pname">Seeded rye</span><span class="pdesc">Sunflower, pumpkin, flax</span></div><span class="price">€4.80</span>
+            <button class="add" aria-label="Add Seeded rye">+</button></li>
+          <li class="prod"><div class="pinfo"><span class="pname">Baguette</span><span class="pdesc">Baked through the morning</span></div><span class="price">€1.90</span>
+            <div class="stepper"><button aria-label="One fewer Baguette">−</button><output>2</output><button aria-label="One more Baguette">+</button></div></li>
+          <li class="prod"><div class="pinfo"><span class="pname">Cinnamon buns, box of 4</span><span class="pdesc">Cardamom sugar on top</span></div><span class="price">€6.40</span>
+            <div class="stepper"><button aria-label="One fewer box of Cinnamon buns">−</button><output>1</output><button aria-label="One more box of Cinnamon buns">+</button></div></li>
+          <li class="prod"><div class="pinfo"><span class="pname">Spelt and honey tin loaf</span><span class="pdesc">Soft, sliceable</span></div><span class="price">€4.60</span>
+            <button class="add" aria-label="Add Spelt and honey tin loaf">+</button></li>
+        </ul>
+      </section>
+      <section class="blk">
+        <h2>Pickup day</h2>
+        <div class="days" role="radiogroup" aria-label="Pickup day">
+          <button class="day" role="radio" aria-checked="false"><span>Tue</span><b>24</b></button>
+          <button class="day" role="radio" aria-checked="false"><span>Wed</span><b>25</b></button>
+          <button class="day" role="radio" aria-checked="false"><span>Thu</span><b>26</b></button>
+          <button class="day" role="radio" aria-checked="false"><span>Fri</span><b>27</b></button>
+          <button class="day is-on" role="radio" aria-checked="true"><span>Sat</span><b>28</b></button>
+          <button class="day" role="radio" aria-checked="false" disabled><span>Sun</span><b>29</b><i>Closed</i></button>
+          <button class="day" role="radio" aria-checked="false"><span>Mon</span><b>30</b></button>
+        </div>
+      </section>
+      <section class="blk">
+        <h2>Pickup time <small>Saturday 28 November</small></h2>
+        <div class="slots" role="radiogroup" aria-label="Pickup time">
+          <button class="slot" disabled><b>08:00</b><i>Full</i></button>
+          <button class="slot"><b>08:30</b><i>Open</i></button>
+          <button class="slot"><b>09:00</b><i>2 left</i></button>
+          <button class="slot is-on" aria-checked="true"><b>09:30</b><i>Yours</i></button>
+          <button class="slot" disabled><b>10:00</b><i>Full</i></button>
+          <button class="slot"><b>10:30</b><i>Open</i></button>
+          <button class="slot"><b>11:00</b><i>Open</i></button>
+          <button class="slot"><b>11:30</b><i>1 left</i></button>
+          <button class="slot"><b>12:00</b><i>Open</i></button>
+        </div>
+      </section>
+      <section class="blk">
+        <h2>Your details</h2>
+        <div class="fields">
+          <label class="field"><span>Name</span><input value="Ana Ruiz" autocomplete="name"></label>
+          <label class="field has-err"><span>Email</span><input value="ana.ruiz@" aria-invalid="true" aria-describedby="e1"><em id="e1">Enter a full email address, like ana@example.com</em></label>
+          <label class="field"><span>Phone <small>optional</small></span><input inputmode="tel" placeholder="For if we need to reach you"></label>
+        </div>
+      </section>
+    </div>
+    <aside class="bag" aria-label="Your order">
+      <h2>Your order</h2>
+      <ul class="lines">
+        <li><span>1 × Country sourdough</span><span>€5.20</span></li>
+        <li><span>2 × Baguette</span><span>€3.80</span></li>
+        <li><span>1 × Cinnamon buns, box of 4</span><span>€6.40</span></li>
+      </ul>
+      <p class="total"><span>Pay at pickup</span><b>€15.40</b></p>
+      <p class="when">Saturday 28 November, 09:30</p>
+      <button class="btn primary">Reserve for 09:30</button>
+      <p class="fine">You can cancel from your confirmation email until Friday 27 November, 18:00.</p>
+    </aside>
+  </div>
+</main>
+<section class="kit" aria-label="Components">
+  <h2>Components</h2>
+  <div class="kit-grid">
+    <div class="kit-cell"><h3>Buttons</h3>
+      <div class="row"><button class="btn primary">Reserve for 09:30</button><button class="btn secondary">Change time</button><button class="btn primary" disabled>Reserve</button></div></div>
+    <div class="kit-cell"><h3>Toast</h3><div class="toast" role="status">Marked collected: Ana Ruiz <button class="link">Undo</button></div></div>
+    <div class="kit-cell"><h3>Slot taken at submit</h3><div class="alert" role="alert"><b>09:30 just filled up.</b> Your bread is still in your order. Pick another time to reserve it.</div></div>
+    <div class="kit-cell wide"><h3>Counter row (tablet)</h3>
+      <div class="crow"><b class="ctime">09:30</b><div class="cwho"><span class="cname">Ana Ruiz</span><span class="ccode">K7Q2</span></div><span class="citems">1 sourdough, 2 baguette, 1 cinnamon box</span><span class="ctotal">€15.40</span><button class="btn primary">Collected</button></div></div>
+    <div class="kit-cell"><h3>Empty state</h3><div class="empty"><p class="etitle">No pickups yet today</p><p>New orders show up here by themselves.</p></div></div>
+  </div>
+</section>
+</body></html>

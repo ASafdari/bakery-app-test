@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin: sign out staff devices (AC-025) · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../../fonts/app-fonts.css">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../app.css">
+</head><body>
+<style>
+.li.hr{grid-template-columns:8rem auto minmax(0,1fr);max-width:36rem}
+.li.hr .a{grid-row:auto;grid-column:2;justify-content:flex-start}
+.li.hr .d{grid-column:3}
+@container (max-width:30rem){.li.hr{grid-template-columns:minmax(0,1fr) auto}.li.hr .d{grid-column:1/-1}.li.hr .a{grid-column:2;grid-row:1}}
+</style><section class="state"><span class="state-label">State: sign out staff devices (AC-025)</span>
+<header class="col top"><span class="brand">Mill Lane Bakery</span><a class='link' href='#'>Sign out</a></header><nav class="col nav" aria-label="Admin"><a href="#">Bread</a><a href="#">Hours and slots</a><a href="#">Closed dates</a><a href="#">Orders</a><a href="#">Bakery details</a><a href="#" aria-current=page>Staff devices</a></nav><main class="col"><div class="intro"><h1>Staff devices</h1><p>The counter stays signed in for 30 days after each sign-in.</p></div><section class="panel listp"><ul class="list"><li class="li"><span class="t">2 devices signed in</span><span class="d">Last sign-in today at 06:52</span><span class="a"><button class="btn secondary">Sign out all</button></span></li></ul></section></main><div class="overlay"><div class="dialog" role="dialog" aria-labelledby="so"><h2 id="so">Sign out every staff device?</h2><p>2 devices are signed in. Each one needs the shop password to sign in again.</p><div class="actions"><button class="btn secondary">Keep signed in</button><button class="btn danger">Sign out 2 devices</button></div></div></div>
+</section>
+</body></html>

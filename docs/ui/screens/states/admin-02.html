@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin: edit bread, validation error · Bakery pre-orders mockup</title>
+<link rel="stylesheet" href="../../fonts/app-fonts.css">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../app.css">
+</head><body>
+<style>
+.li.hr{grid-template-columns:8rem auto minmax(0,1fr);max-width:36rem}
+.li.hr .a{grid-row:auto;grid-column:2;justify-content:flex-start}
+.li.hr .d{grid-column:3}
+@container (max-width:30rem){.li.hr{grid-template-columns:minmax(0,1fr) auto}.li.hr .d{grid-column:1/-1}.li.hr .a{grid-column:2;grid-row:1}}
+</style><section class="state"><span class="state-label">State: edit bread, validation error</span>
+<header class="col top"><span class="brand">Mill Lane Bakery</span><a class='link' href='#'>Sign out</a></header><nav class="col nav" aria-label="Admin"><a href="#" aria-current=page>Bread</a><a href="#">Hours and slots</a><a href="#">Closed dates</a><a href="#">Orders</a><a href="#">Bakery details</a><a href="#">Staff devices</a></nav><main class="col"><div class="intro"><h1>Edit Seeded rye</h1></div><div class="cols"><section class="panel"><div class="fields"><label class="field"><span>Name</span><input class="input" value="Seeded rye"></label><label class="field"><span>Description <small>optional</small></span><input class="input" value="Sunflower, pumpkin, flax"></label><label class="field has-err"><span>Price in €</span><input class="input" value="4,8O" aria-invalid="true" aria-describedby="pe"><span class="err" id="pe">Use digits with a comma or dot, like 4,80</span></label><label class="field"><span>Most per order</span><input class="input" value="6" inputmode="numeric"></label><label class="check"><input type="checkbox" checked> On sale to customers</label><div class="actions"><button class="btn primary">Save bread</button><a class="btn secondary" href="#">Cancel</a></div></div></section><aside class="panel"><h2>Old orders don't change</h2><p class="muted">Orders already placed keep the name and price they had when the customer ordered.</p></aside></div></main>
+</section>
+</body></html>

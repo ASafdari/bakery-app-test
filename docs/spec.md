@@ -118,6 +118,11 @@ orders have already been handed over.
   maximum quantity per order, or deactivate/reactivate it / Then the customer page
   reflects the change on its next load, and existing orders keep the name and price as
   they were when ordered.
+- **AC-027** Price entry accepts a comma or a dot
+  Given the owner is editing a product's price / When they enter it with a comma or a
+  dot as the decimal separator (e.g. "4,80" or "4.80") / Then both are saved as the same
+  price. Anything other than digits and one separator is rejected with a message next
+  to the field.
 - **AC-021** Configure opening hours and slots
   Given the owner is signed in / When they set opening hours per weekday, the slot
   length, the orders-per-slot capacity and the previous-day cutoff time / Then the
@@ -224,3 +229,4 @@ formats).
   settings); filled all QS measures; added lawful basis and controller.
 - 2026-11-23: resolved Q17 (English UI and emails).
 - 2026-11-23: approved.
+- 2026-12-01: added AC-027 (owner price entry accepts a comma or a dot), decided by the repo owner after UI review.

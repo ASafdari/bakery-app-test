@@ -13,16 +13,14 @@
 - **Accepted risks:** one host, no backups, no telemetry export, per-account lockout (design Q1, Q5, Q6, Q9).
 
 ## Open decisions
-- Shop account opening `/admin`: the BFF sends a counter session to the admin sign-in page
-  (session per client), but `web/e2e/sign-in.test.ts` (from slice 0) expects 403.
-  Recommended: change the test (sign-in page, then 403 after signing in as shop), keep the
-  guard. Answer: repo owner.
+- None.
 
 ## Notes that must survive
 - `/repo-setup` done (PR #6): CI `gates` job, Stop hook, sandbox exclusions for the
   integration tests and `tests/visual/run.sh`. Branch protection requires `gates` on `main`.
 - Decided 2026-12-05: bread form gets an error summary (approved alert style; mockup admin-02
-  predates it); malformed JSON bodies keep ASP.NET's 400 without `code` (design.md API contract).
+  predates it); malformed JSON bodies keep ASP.NET's 400 without `code` (design.md API contract);
+  a counter session on `/admin` gets the owner sign-in (guard kept), e2e test changed to match.
 - AC-020 "existing orders keep the name and price" is untested until Ordering (slice 3):
   slice 3 must add that test.
 - Visual tests use a component harness (`web/visual/`): screen components with fixture

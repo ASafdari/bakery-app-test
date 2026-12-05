@@ -19,7 +19,7 @@ else
 fi
 
 echo "== .NET unit tests"
-for project in tests/Bakery.SharedKernel.Tests tests/Bakery.Catalog.Tests tests/Bakery.Api.Tests tests/Bakery.Migrator.Tests; do
+for project in tests/Bakery.SharedKernel.Tests tests/Bakery.Catalog.Tests tests/Bakery.Scheduling.Tests tests/Bakery.Settings.Tests tests/Bakery.Api.Tests tests/Bakery.Migrator.Tests; do
   dotnet run --project "$project" --no-build -- -noColor
 done
 

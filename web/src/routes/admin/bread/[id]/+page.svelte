@@ -7,7 +7,7 @@
 
 <svelte:head><title>Edit {data.name} · Admin</title></svelte:head>
 
-<AdminShell bakeryName={data.bakeryName} current="bread">
+<AdminShell bakeryName={data.bakery.name} current="bread">
 	<BreadForm
 		title="Edit {data.name}"
 		submitLabel="Save bread"

@@ -3,6 +3,15 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Bakery.SharedKernel/Bakery.SharedKernel.csproj" />
+    <!-- Public module API only: SettingsService.GetClockAsync (bakery time zone and today). -->
+    <ProjectReference Include="../Bakery.Settings/Bakery.Settings.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bakery.Scheduling.Tests" />
   </ItemGroup>
 </Project>

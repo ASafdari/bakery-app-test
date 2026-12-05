@@ -5,11 +5,12 @@
      change. -->
 
 - **Phase:** build
-- **State:** in progress (slice 1: owner manages bread, AC-020, AC-023, AC-027)
+- **State:** in progress (slice 2: hours, slots, closed dates, bakery details; AC-021, AC-022, AC-024 dates, AC-026)
 - **Feature:** Bakery pre-orders · spec `docs/spec.md` · design `docs/design.md`
 - **Approvals:** Spec approved 2026-11-23 · UI approved 2026-12-01 · Design approved 2026-12-01 · Test report pending
 - **Slice PRs:** slice 0 walking skeleton · https://github.com/ASafdari/bakery-app-test/pull/5 · merged
-- **Next step:** Repo owner pushes `feat/owner-manages-bread` and opens the slice 1 PR; then slice 2.
+  · slice 1 owner manages bread · https://github.com/ASafdari/bakery-app-test/pull/7 · merged
+- **Next step:** Build slice 2 on `feat/owner-sets-hours-and-details`, then slice 3.
 - **Accepted risks:** one host, no backups, no telemetry export, per-account lockout (design Q1, Q5, Q6, Q9).
 
 ## Open decisions
@@ -21,7 +22,12 @@
 - Decided 2026-12-05: bread form gets an error summary (approved alert style; mockup admin-02
   predates it); malformed JSON bodies keep ASP.NET's 400 without `code` (design.md API contract);
   a counter session on `/admin` gets the owner sign-in (guard kept), e2e test changed to match.
-- AC-020 "existing orders keep the name and price" is untested until Ordering (slice 3):
-  slice 3 must add that test.
+- Slice 2 rules decided 2026-12-05 (format lists, seeded defaults, slot rules, IANA zones):
+  recorded in design.md, Slice 2 "Rules".
+- AC-020 "existing orders keep the name and price" and AC-022 "lowering capacity keeps
+  existing orders" are untested until Ordering (slice 3): slice 3 must add both tests.
+- Slice 2 UI differs from approved mockups (2026-12-06): closed dates use a native date input
+  (admin-05 shows text in the owner's format); hours are HH:MM text inputs; the reopen dialog
+  and affected-orders list wait for slice 8.
 - Visual tests use a component harness (`web/visual/`): screen components with fixture
   data, no backend or login (decided 2026-12-04). Dependencies approved: dotnet-ef 10.0.15.

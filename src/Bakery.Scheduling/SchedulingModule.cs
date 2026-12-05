@@ -1,13 +1,18 @@
-using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bakery.Scheduling;
 
-/// <summary>Registers the Scheduling module (schema `scheduling`). Its services and endpoints arrive with its slice.</summary>
+/// <summary>Registers the Scheduling module (schema <c>scheduling</c>): opening hours, slots and closed dates.</summary>
 public static class SchedulingModule
 {
-    public static IServiceCollection AddScheduling(this IServiceCollection services, IConfiguration configuration) => services;
-
-    public static IEndpointRouteBuilder MapScheduling(this IEndpointRouteBuilder endpoints) => endpoints;
+    public static IServiceCollection AddScheduling(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Bakery")
+            ?? throw new InvalidOperationException("ConnectionStrings:Bakery is not set.");
+        services.AddDbContext<SchedulingDbContext>(o => o.UseNpgsql(connectionString, SchedulingDb.Configure));
+        services.AddScoped<ScheduleService>();
+        return services;
+    }
 }

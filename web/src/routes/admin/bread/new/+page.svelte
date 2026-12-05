@@ -8,6 +8,6 @@
 
 <svelte:head><title>Add bread · Admin</title></svelte:head>
 
-<AdminShell bakeryName={data.bakeryName} current="bread">
+<AdminShell bakeryName={data.bakery.name} current="bread">
 	<BreadForm title="Add bread" submitLabel="Add bread" values={form?.values ?? empty} errors={form?.errors} />
 </AdminShell>

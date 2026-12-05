@@ -15,7 +15,7 @@ namespace Bakery.Api.IntegrationTests;
 
 /// <summary>The real API against the fixture's Postgres, with a local signing key standing in for Keycloak.</summary>
 // Any public type from Bakery.Api marks the entry assembly; `Program` is ambiguous here because the migrator has one too.
-public sealed class ApiHost(string connectionString) : WebApplicationFactory<Bakery.Api.MeResponse>
+public sealed class ApiHost(string connectionString, TimeProvider? time = null) : WebApplicationFactory<Bakery.Api.MeResponse>
 {
     private const string Issuer = "https://keycloak.test/realms/bakery";
     private const string Audience = "bakery-api";
@@ -38,12 +38,18 @@ public sealed class ApiHost(string connectionString) : WebApplicationFactory<Bak
         builder.UseSetting("Auth:Authority", Issuer);
         builder.UseSetting("Auth:Audience", Audience);
         builder.ConfigureTestServices(services =>
+        {
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 var metadata = new OpenIdConnectConfiguration { Issuer = Issuer };
                 metadata.SigningKeys.Add(Key);
                 options.Configuration = metadata;
                 options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
-            }));
+            });
+            if (time is not null)
+            {
+                services.AddSingleton(time); // the last registration wins: the bakery clock reads this time
+            }
+        });
     }
 }

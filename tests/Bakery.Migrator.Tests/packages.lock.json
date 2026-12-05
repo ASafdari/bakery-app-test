@@ -279,7 +279,24 @@
         "type": "Project",
         "dependencies": {
           "Bakery.Catalog": "[1.0.0, )",
+          "Bakery.Scheduling": "[1.0.0, )",
+          "Bakery.Settings": "[1.0.0, )",
           "Npgsql": "[10.0.4, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "bakery.scheduling": {
+        "type": "Project",
+        "dependencies": {
+          "Bakery.Settings": "[1.0.0, )",
+          "Bakery.SharedKernel": "[1.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "bakery.settings": {
+        "type": "Project",
+        "dependencies": {
+          "Bakery.SharedKernel": "[1.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },

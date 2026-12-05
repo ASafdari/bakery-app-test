@@ -213,6 +213,20 @@ value or an `Error(string Code, string Message, IReadOnlyDictionary<string,strin
 - **Where:** `src/Bakery.Scheduling/`, `src/Bakery.Settings/`; `web/src/routes/admin/{hours,closed-dates,details}/`.
 - **Call flow:** `GET /api/slots?date → SlotsEndpoint → ScheduleService.GetSlotPlanAsync + Ordering.SlotCounters.RemainingAsync → SlotDto[]` (the Ordering part lands in slice 3; slice 2 returns capacity as remaining).
 - **Seams:** `TimeProvider` injected into `BookingWindow` callers (time is a test seam).
+- **Rules (repo owner, 2026-12-05; spec and mockups left them open):**
+  - Slot length 15, 20, 30 or 60 minutes. Slots start at opening time, one every slot
+    length; the last slot ends by closing time. Opens before closes, at least one slot apart.
+  - Orders per slot 1–999. Cutoff ("order by, the day before"): any time of day.
+  - Closed dates: today or later only; note up to 100 characters.
+  - Formats are keys from fixed lists. Date: `weekday-day-month` "Saturday 28 November"
+    (default), `short-weekday-day-month` "Sat 28 Nov", `day-month-year-slash` "28/11/2026",
+    `day-month-year-dash` "28-11-2026". Time: `24h` "09:30" (default), `12h` "9:30 am".
+    Price: `euro-dot` "€4.80" (default), `euro-comma` "€4,80", `comma-euro` "4,80 €".
+  - Time zone: any IANA zone, checked with `TimeZoneInfo.FindSystemTimeZoneById`.
+    The API image is `aspnet:*-noble-chiseled-extra` (tzdata and ICU); plain chiseled has neither.
+  - A fresh install is seeded by the migrations: every weekday closed, 30-minute slots,
+    15 per slot (spec Q4), cutoff 18:00; bakery name "Bakery", address, phone, sender email
+    and privacy notice empty, time zone Europe/Amsterdam, default formats.
 
 ### Slice 3: customer places an order (AC-001–AC-006, QS-001, QS-007)
 - **Types and signatures:**

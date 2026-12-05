@@ -12,8 +12,8 @@ test('the owner signs in through Keycloak and reaches the admin area', async ({ 
 	await page.getByLabel('Password', { exact: true }).fill(ownerPassword);
 	await page.getByRole('button', { name: 'Sign In' }).click();
 
-	await expect(page.getByRole('heading', { name: 'Signed in' })).toBeVisible();
-	await expect(page.getByText('admin.catalog')).toBeVisible();
+	await expect(page).toHaveURL(/\/admin\/bread$/);
+	await expect(page.getByRole('heading', { name: 'Bread', level: 1 })).toBeVisible();
 	const cookie = (await context.cookies()).find((c) => c.name === 'bakery_session');
 	expect(cookie?.httpOnly).toBe(true);
 	expect(await page.evaluate(() => document.cookie)).not.toContain('bakery_session');

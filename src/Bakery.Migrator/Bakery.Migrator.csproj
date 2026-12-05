@@ -4,5 +4,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bakery.Catalog/Bakery.Catalog.csproj" />
   </ItemGroup>
 </Project>

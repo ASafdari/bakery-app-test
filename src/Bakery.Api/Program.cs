@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json.Serialization;
 using Bakery.Api;
 using Bakery.Api.Health;
 using Bakery.Catalog;
@@ -48,6 +49,8 @@ foreach (var permission in Permissions.All)
     authorization.AddPolicy(permission, p => p.RequireClaim(Permissions.ClaimType, permission));
 }
 
+// Numbers must be JSON numbers, not strings: stricter input, and the OpenAPI document says "integer".
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
 {

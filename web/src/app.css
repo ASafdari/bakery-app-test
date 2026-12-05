@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Scan src/ explicitly: the visual harness (web/visual/) runs Vite from another root. */
+@source '.';
 @import './lib/styles/tokens.css';
 @import './lib/styles/fonts.css';
 

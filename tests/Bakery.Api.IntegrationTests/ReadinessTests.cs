@@ -9,7 +9,7 @@ public sealed class ReadinessTests(PostgresFixture postgres) : IClassFixture<Pos
     [Fact]
     public async Task Ready_health_passes_when_postgres_answers()
     {
-        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        await using var factory = new WebApplicationFactory<Bakery.Api.MeResponse>().WithWebHostBuilder(b =>
         {
             b.UseSetting("ConnectionStrings:Bakery", postgres.ConnectionString);
             b.UseSetting("Auth:Authority", "https://keycloak.invalid/realms/bakery");

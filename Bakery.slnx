@@ -14,6 +14,7 @@
     <Project Path="tests/Bakery.SharedKernel.Tests/Bakery.SharedKernel.Tests.csproj" />
     <Project Path="tests/Bakery.Api.IntegrationTests/Bakery.Api.IntegrationTests.csproj" />
     <Project Path="tests/Bakery.Api.Tests/Bakery.Api.Tests.csproj" />
+    <Project Path="tests/Bakery.Catalog.Tests/Bakery.Catalog.Tests.csproj" />
     <Project Path="tests/Bakery.Migrator.Tests/Bakery.Migrator.Tests.csproj" />
   </Folder>
 </Solution>

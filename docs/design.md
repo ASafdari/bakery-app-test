@@ -427,7 +427,10 @@ The `migrator` container runs before `api` starts (`depends_on: service_complete
 - Headless primitives for dialog, radio group and toast: Bits UI (proposed, see
   Dependencies), wrapped in `web/src/lib/components/ui/`.
 - Visual tests: Playwright `toHaveScreenshot`, tagged `@visual`, at 390, 768 and 1440,
-  light only, one test per approved state. Baselines render only in the pinned
+  light only, one test per approved state. They screenshot a component harness
+  (`web/visual/`, its own Vite config, not part of the app build) that renders each screen's
+  Svelte components with fixture data: no backend, no login (repo owner, 2026-12-04). Routes,
+  load functions and form actions are covered by unit, integration and e2e tests. Baselines render only in the pinned
   visual-test container from `/repo-setup`, and `/build` records them only after
   `ui-judge` finds no BLOCKING difference from `docs/ui/screens/states/`.
 

@@ -19,15 +19,22 @@ else
 fi
 
 echo "== .NET unit tests"
-for project in tests/Bakery.SharedKernel.Tests tests/Bakery.Api.Tests tests/Bakery.Migrator.Tests; do
+for project in tests/Bakery.SharedKernel.Tests tests/Bakery.Catalog.Tests tests/Bakery.Api.Tests tests/Bakery.Migrator.Tests; do
   dotnet run --project "$project" --no-build -- -noColor
 done
 
 echo "== web"
 cd web
 bun install --frozen-lockfile
-bun run gen:api
-git diff --exit-code -- src/lib/api/schema.d.ts
+# The committed client types must match the committed OpenAPI document.
+fresh_dir="$(mktemp -d)"
+trap 'rm -rf "$fresh_dir"' EXIT
+fresh="$fresh_dir/schema.d.ts"
+bunx openapi-typescript ../src/Bakery.Api/openapi.json -o "$fresh" >/dev/null
+if ! diff -q "$fresh" src/lib/api/schema.d.ts >/dev/null; then
+  echo "web/src/lib/api/schema.d.ts is stale: run 'bun run gen:api' in web/" >&2
+  exit 1
+fi
 bun run check
 bun run lint
 bun run test

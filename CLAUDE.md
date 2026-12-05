@@ -8,7 +8,8 @@ approved UI `docs/ui/`.
 ## Commands
 | Task | Command |
 |---|---|
-| Install | `dotnet restore Bakery.slnx -m:1` · `cd web && bun install` |
+| Install | `dotnet tool restore` · `dotnet restore Bakery.slnx -m:1` · `cd web && bun install` |
+| Add an EF migration | `dotnet tool run dotnet-ef migrations add <Name> --project src/Bakery.<Module> --startup-project src/Bakery.<Module> --output-dir Migrations` |
 | Build | `dotnet build Bakery.slnx -m:1 -nodeReuse:false` · `cd web && bun run build` |
 | Test: unit (.NET) | `dotnet run --project tests/<Project>.Tests --no-build` (one project) |
 | Test: single .NET test | `dotnet run --project tests/Bakery.Api.Tests --no-build -- -method "*Rejects_a_request_without_a_token"` |
@@ -24,14 +25,17 @@ approved UI `docs/ui/`.
 | Update web baselines | `tests/visual/run.sh --update-snapshots` |
 | Fast gates (Stop hook; no Docker) | `./run_checks.sh` |
 | All gates (what CI runs) | `./run_checks.sh` then `dotnet run --project tests/Bakery.Api.IntegrationTests` then the visual-test row |
-<!-- TODO: slice 1 decides how the visual container reaches a running app (webServer in playwright.config.ts). -->
 
 Run the integration-test and `docker` commands each as their own Bash call: no `&&`,
 `cd`, redirect or `$(...)`. Only then do they match `sandbox.excludedCommands` and run
 outside the sandbox, where Docker is reachable.
 
-Visual baselines are only ever rendered by the container rows above, never on the
-host: host fonts and antialiasing differ from CI's. `test:visual` is
+Visual tests screenshot a component harness, not the running app: `web/visual/` renders
+each approved screen state's Svelte components with fixture data (no backend, no login),
+served by `vite.visual.config.ts` (`bun run visual` to browse it). Add a screen state to
+`web/visual/Harness.svelte` and a test in `web/visual/*.test.ts`. Routes and load functions
+are covered by unit and e2e tests instead. Baselines are only ever rendered by
+`tests/visual/run.sh`, never on the host: host fonts and antialiasing differ from CI's. `test:visual` is
 `playwright test --grep @visual`; the e2e row uses `--grep-invert @visual`.
 
 ## Boundaries

@@ -24,5 +24,11 @@ export default ts.config(
 			'@typescript-eslint/no-non-null-assertion': 'error',
 			'@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_' }]
 		}
+	},
+	{
+		// Shared components also render in the visual harness (web/visual/), which runs outside SvelteKit
+		// where $app/paths' resolve() doesn't exist. The app has no base path. Routes keep the rule.
+		files: ['src/lib/components/**', 'visual/**'],
+		rules: { 'svelte/no-navigation-without-resolve': 'off' }
 	}
 );

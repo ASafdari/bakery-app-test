@@ -56,6 +56,10 @@ test('the owner is told what to fix when the price is not a price (AC-027)', asy
 	await page.getByLabel('Most per order').fill('6');
 	await page.getByRole('button', { name: 'Add bread' }).click();
 
-	await expect(page.getByText('Use digits with a comma or dot, like 4,80.')).toBeVisible();
+	// The error summary takes focus and links to the field (design: Accessibility).
+	const summary = page.getByRole('alert');
+	await expect(summary).toBeFocused();
+	await summary.getByRole('link', { name: 'Price in €: Use digits with a comma or dot, like 4,80.' }).click();
+	await expect(page).toHaveURL(/#field-price$/);
 	await expect(page.getByLabel('Price in €')).toHaveValue('4,8O');
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { productInput } from './product.ts';
+import { errorSummary, productInput } from './product.ts';
 
 // What Object.fromEntries(formData) gives the action: every posted field as a string.
 const form = (fields: Record<string, string>) => ({ ...fields });
@@ -40,5 +40,20 @@ describe('productInput', () => {
 		const result = productInput.safeParse(form(fields));
 		expect(result.success).toBe(false);
 		expect(result.error?.issues.map((i) => i.path[0])).toContain(field);
+	});
+});
+
+describe('errorSummary', () => {
+	it('lists each field with an error in form order, with its label and message, linking to the field', () => {
+		expect(
+			errorSummary({ maxPerOrder: 'Enter a number from 1 to 999.', name: 'Enter a name for this bread.' })
+		).toEqual([
+			{ href: '#field-name', label: 'Name', message: 'Enter a name for this bread.' },
+			{ href: '#field-maxPerOrder', label: 'Most per order', message: 'Enter a number from 1 to 999.' }
+		]);
+	});
+
+	it('is empty when nothing is wrong', () => {
+		expect(errorSummary({})).toEqual([]);
 	});
 });

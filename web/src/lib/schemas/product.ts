@@ -37,3 +37,20 @@ export function fieldErrors(issues: { path: PropertyKey[]; message: string }[]):
 	}
 	return errors;
 }
+
+/** The form's labels, in form order; the edit form and its error summary both use them. */
+export const fieldLabels = {
+	name: 'Name',
+	description: 'Description',
+	price: 'Price in €',
+	maxPerOrder: 'Most per order',
+	onSale: 'On sale to customers'
+} as const satisfies Record<keyof ProductInput, string>;
+
+/** Error summary entries, in form order, each linking to its field (design: Accessibility). */
+export function errorSummary(errors: FieldErrors): { href: string; label: string; message: string }[] {
+	return (Object.keys(fieldLabels) as (keyof ProductInput)[]).flatMap((field) => {
+		const message = errors[field];
+		return message ? [{ href: `#field-${field}`, label: fieldLabels[field], message }] : [];
+	});
+}

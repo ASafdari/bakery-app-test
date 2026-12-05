@@ -1,8 +1,9 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/Button.svelte';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
+	import ErrorSummary from '#lib/components/ui/ErrorSummary.svelte';
 	import Field from '#lib/components/ui/Field.svelte';
-	import type { FieldErrors } from '#lib/schemas/product.ts';
+	import { errorSummary, fieldLabels as labels, type FieldErrors } from '#lib/schemas/product.ts';
 
 	export type BreadValues = { name: string; description: string; price: string; maxPerOrder: string; onSale: boolean };
 	let {
@@ -11,6 +12,7 @@
 		errors = {},
 		submitLabel
 	}: { title: string; values: BreadValues; errors?: FieldErrors; submitLabel: string } = $props();
+	const summary = $derived(errorSummary(errors));
 </script>
 
 <div class="max-w-(--size-measure) pt-2 pb-6">
@@ -25,25 +27,35 @@
 	<div class="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_var(--size-aside)] @2xl:items-start @2xl:gap-6">
 		<section class="min-w-0 rounded-lg bg-surface p-6">
 			<form method="POST" class="grid max-w-(--size-measure) gap-5" novalidate>
-				<Field label="Name" name="name" value={values.name} error={errors.name} required maxlength={120} />
+				{#if summary.length > 0}
+					<ErrorSummary title="Check the highlighted fields." items={summary} />
+				{/if}
+				<Field label={labels.name} name="name" value={values.name} error={errors.name} required maxlength={120} />
 				<Field
-					label="Description"
+					label={labels.description}
 					name="description"
 					optional
 					value={values.description}
 					error={errors.description}
 					maxlength={200}
 				/>
-				<Field label="Price in €" name="price" value={values.price} error={errors.price} inputmode="decimal" required />
 				<Field
-					label="Most per order"
+					label={labels.price}
+					name="price"
+					value={values.price}
+					error={errors.price}
+					inputmode="decimal"
+					required
+				/>
+				<Field
+					label={labels.maxPerOrder}
 					name="maxPerOrder"
 					value={values.maxPerOrder}
 					error={errors.maxPerOrder}
 					inputmode="numeric"
 					required
 				/>
-				<Checkbox label="On sale to customers" name="onSale" checked={values.onSale} />
+				<Checkbox label={labels.onSale} name="onSale" checked={values.onSale} />
 				<div class="grid gap-3 min-[600px]:flex min-[600px]:flex-wrap min-[600px]:items-center">
 					<Button type="submit">{submitLabel}</Button>
 					<Button variant="secondary" href="/admin/bread">Cancel</Button>

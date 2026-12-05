@@ -91,7 +91,9 @@ sequenceDiagram
 
 ## API contract
 All under `/api`, JSON, errors as RFC 9457 `application/problem+json` with
-`code` = `<area>.<reason>` and, for validation, `errors` per field. Anonymous endpoints
+`code` = `<area>.<reason>` and, for validation, `errors` per field. Exception (repo owner,
+2026-12-05): a body that can't be bound (malformed JSON, wrong JSON types, empty) gets
+ASP.NET's own 400 without `code`; only a broken client sends one, never the BFF. Anonymous endpoints
 are marked `AllowAnonymous` with a comment saying why; everything else needs a bearer
 token and a permission.
 

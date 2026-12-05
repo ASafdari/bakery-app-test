@@ -1,3 +1,4 @@
+using Bakery.Migrator;
 using Testcontainers.PostgreSql;
 
 namespace Bakery.Api.IntegrationTests;
@@ -14,6 +15,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         await _container.StartAsync();
         // The roles deploy/postgres/init.sh creates in production.
         await _container.ExecScriptAsync("CREATE ROLE bakery_web LOGIN; CREATE ROLE bakery_api LOGIN;");
+        await ModuleMigrations.ApplyAsync(ConnectionString, CancellationToken.None);
     }
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();

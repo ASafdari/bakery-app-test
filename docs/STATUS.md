@@ -5,12 +5,13 @@
      change. -->
 
 - **Phase:** build
-- **State:** in progress (slice 2: hours, slots, closed dates, bakery details; AC-021, AC-022, AC-024 dates, AC-026)
+- **State:** slice 2 committed on `feat/owner-sets-hours-and-details`; PR to open, then owner review
 - **Feature:** Bakery pre-orders · spec `docs/spec.md` · design `docs/design.md`
 - **Approvals:** Spec approved 2026-11-23 · UI approved 2026-12-01 · Design approved 2026-12-01 · Test report pending
 - **Slice PRs:** slice 0 walking skeleton · https://github.com/ASafdari/bakery-app-test/pull/5 · merged
   · slice 1 owner manages bread · https://github.com/ASafdari/bakery-app-test/pull/7 · merged
-- **Next step:** Build slice 2 on `feat/owner-sets-hours-and-details`, then slice 3.
+  · slice 2 hours, slots, closed dates, details · PR link TBD (owner opens it) · in review
+- **Next step:** Owner pushes the branch and opens the slice 2 PR, reviews and merges it; then `/build` slice 3.
 - **Accepted risks:** one host, no backups, no telemetry export, per-account lockout (design Q1, Q5, Q6, Q9).
 
 ## Open decisions

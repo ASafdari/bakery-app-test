@@ -284,6 +284,10 @@ value or an `Error(string Code, string Message, IReadOnlyDictionary<string,strin
   - Slots: `GET /api/slots` stays in Scheduling; remaining counts come through a seam
     Scheduling declares (`IBookedSlots`), implemented by Ordering's `SlotCounters`
     (same reason as `IFutureOrders`).
+  - Order page load (repo owner, 2026-12-06): every bookable day's slots (tomorrow to +7) load
+    with the page, because the day picker shows Closed / Too late per day. The approved
+    "loading pickup times" state (order-04) therefore never occurs and isn't built.
+  - The order page links to `/privacy`, which shows the owner's privacy notice text (AC-026).
 
 ### Slice 4: confirmation email and the "email not sent" flag (AC-007, AC-008)
 - **Types and signatures:**

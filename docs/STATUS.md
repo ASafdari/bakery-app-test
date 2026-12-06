@@ -5,13 +5,13 @@
      change. -->
 
 - **Phase:** build
-- **State:** in progress (slice 3: customer places an order; AC-001–AC-006, AC-028, QS-001, QS-007)
+- **State:** in progress, review (slice 3: customer places an order; AC-001–AC-006, AC-028, QS-001, QS-007)
 - **Feature:** Bakery pre-orders · spec `docs/spec.md` · design `docs/design.md`
 - **Approvals:** Spec approved 2026-11-23 · UI approved 2026-12-01 · Design approved 2026-12-01 · Test report pending
 - **Slice PRs:** slice 0 walking skeleton · https://github.com/ASafdari/bakery-app-test/pull/5 · merged
   · slice 1 owner manages bread · https://github.com/ASafdari/bakery-app-test/pull/7 · merged
   · slice 2 hours, slots, closed dates, details · https://github.com/ASafdari/bakery-app-test/pull/8 · merged
-- **Next step:** Build slice 3 on `feat/customer-places-order`, then slice 4.
+- **Next step:** Slice 3: reviewer, commit, PR; then slice 4.
 - **Accepted risks:** one host, no backups, no telemetry export, per-account lockout (design Q1, Q5, Q6, Q9).
 
 ## Open decisions
@@ -23,6 +23,8 @@
 - Decided 2026-12-05: bread form gets an error summary (approved alert style; mockup admin-02
   predates it); malformed JSON bodies keep ASP.NET's 400 without `code` (design.md API contract);
   a counter session on `/admin` gets the owner sign-in (guard kept), e2e test changed to match.
+- Slice 3 UI (2026-12-06): order judge approved; owner accepted the confirmation fix made after
+  round 3 and dropping order-04 (loading slots; design.md Slice 3 Rules).
 - Slice 3 rules decided 2026-12-06 (AC-028 seam `IFutureOrders`, BFF forwards client IP for
   the rate limit, phone format, `@axe-core/playwright` approved): design.md, Slice 3 "Rules".
 - Slice 2 rules decided 2026-12-05 (format lists, seeded defaults, slot rules, IANA zones):

@@ -6,9 +6,12 @@ vi.mock('#lib/server/runtime-config.ts', () => ({ config: () => ({ apiUrl: 'http
 
 function event(api: Response) {
 	const fetch = vi.fn<(r: Request) => Promise<Response>>().mockResolvedValue(api);
+	const headers: Record<string, string> = {};
 	return {
 		fetch,
+		headers,
 		event: {
+			setHeaders: (h: Record<string, string>) => Object.assign(headers, h),
 			url: new URL('https://bakery.test/orders/o-1?t=tok%20en'),
 			params: { id: 'o-1' },
 			locals: {},
@@ -26,6 +29,13 @@ describe('confirmation page', () => {
 
 		await expect(run(e)).resolves.toEqual({ order: confirmation });
 		expect(fetch.mock.calls[0]?.[0].url).toBe('http://api.test/api/orders/o-1/confirmation?t=tok%20en');
+	});
+
+	it('keeps the page, which shows the customer’s email, out of every cache', async () => {
+		const { event: e, headers } = event(json(200, { code: 'K7Q2' }));
+
+		await run(e);
+		expect(headers['cache-control']).toBe('no-store');
 	});
 
 	it('shows not found for a wrong or old link', async () => {

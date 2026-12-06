@@ -51,7 +51,9 @@ public sealed class TimeZoneLockTests(PostgresFixture postgres) : IClassFixture<
         var response = await later.ClientWith(Permissions.AdminSettings).PutAsJsonAsync(Settings, Details(timeZone: "Europe/London"), Json.Options, Ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        await later.ClientWith(Permissions.AdminSettings).PutAsJsonAsync(Settings, Details(), Json.Options, Ct); // shared database
+        // The database is shared by this class's tests: put the zone back, and fail loudly if that doesn't work.
+        var reset = await later.ClientWith(Permissions.AdminSettings).PutAsJsonAsync(Settings, Details(), Json.Options, Ct);
+        reset.EnsureSuccessStatusCode();
     }
 
     private async Task PlaceTwoOrders()

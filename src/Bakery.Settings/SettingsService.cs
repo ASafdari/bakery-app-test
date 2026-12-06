@@ -55,6 +55,8 @@ public sealed class SettingsService(SettingsDbContext db, TimeProvider time, IFu
     /// <summary>
     /// Pickup dates and slot times are stored in the bakery's local time, so a new zone would move every future
     /// order (AC-028). The whole save is refused, so nothing half-saves (design, Slice 3 rules).
+    /// An order placed between this count and the save keeps the old zone's times: a narrow window, accepted for
+    /// one bakery whose owner changes the zone rarely.
     /// </summary>
     private async Task<Error?> TimeZoneLock(string currentZone, CancellationToken ct)
     {

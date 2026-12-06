@@ -2,7 +2,10 @@
 	import { untrack } from 'svelte';
 	import type { Action } from 'svelte/action';
 	import Alert from '#lib/components/ui/Alert.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import Field from '#lib/components/ui/Field.svelte';
+	import { focusRing } from '#lib/components/ui/control.ts';
+	import { focusOnMount } from '#lib/components/ui/focus.ts';
 	import { formatDate, formatPrice, formatTime } from '#lib/format.ts';
 	import {
 		addDays,
@@ -53,7 +56,7 @@
 	let v: OrderValues = $state(
 		untrack(() => {
 			const start = values ?? { quantities: {}, date: '', slotStart: '', name: '', email: '', phone: '' };
-			const date = days.some((d) => d.date === start.date && d.state !== 'closed')
+			const date = days.some((d) => d.date === start.date && (d.state === 'open' || d.state === 'full'))
 				? start.date
 				: (defaultDate(days) ?? '');
 			return {
@@ -87,6 +90,12 @@
 		sendFailed ? 'Try again' : v.slotStart ? `Reserve for ${time(v.slotStart)}` : 'Pick a pickup time'
 	);
 
+	// Roving tabindex: Tab reaches each group once, on the chosen option, else on the first choosable one.
+	const choosableDays = $derived(days.filter((d) => d.state === 'open' || d.state === 'full'));
+	const dayTab = $derived(choosableDays.some((d) => d.date === v.date) ? v.date : choosableDays[0]?.date);
+	const openSlots = $derived(daySlots.filter((s) => s.state === 'open').map((s) => hhmm(s.start)));
+	const slotTab = $derived(openSlots.includes(v.slotStart) ? v.slotStart : openSlots[0]);
+
 	function change(event: MouseEvent, update: () => void) {
 		event.preventDefault(); // with JavaScript the choice is made here, not by posting the form
 		update();
@@ -94,12 +103,9 @@
 
 	const card = 'min-w-0 rounded-lg bg-surface p-6 @container';
 	const h2 = 'mb-4 font-display text-xl leading-tight font-bold';
-	const option =
-		'grid justify-items-center rounded-pill border-(length:--border-base) border-line-strong bg-surface aria-checked:border-brand aria-checked:bg-accent aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:bg-transparent aria-disabled:text-muted';
-	const roundBtn =
-		'grid size-(--size-target) place-items-center rounded-pill text-xl leading-none font-bold disabled:cursor-not-allowed disabled:text-muted';
-	const ctaClass =
-		'inline-flex min-h-(--size-control) items-center justify-center rounded-pill px-6 py-3 text-center font-bold bg-brand text-on-brand shadow-(--shadow-cta) hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-quiet disabled:text-text disabled:shadow-[inset_0_0_0_var(--border-base)_var(--color-line-strong)]';
+	const option = `${focusRing} grid justify-items-center rounded-pill border-(length:--border-base) border-line-strong bg-surface aria-checked:border-brand aria-checked:bg-accent aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:bg-transparent aria-disabled:text-muted`;
+	const roundBtn = `${focusRing} grid size-(--size-target) place-items-center rounded-pill text-xl leading-none font-bold disabled:cursor-not-allowed disabled:text-muted`;
+	const ctaClass = `${focusRing} inline-flex min-h-(--size-control) items-center justify-center rounded-pill px-6 py-3 text-center font-bold bg-brand text-on-brand shadow-(--shadow-cta) hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-quiet disabled:text-text disabled:shadow-[inset_0_0_0_var(--border-base)_var(--color-line-strong)]`;
 </script>
 
 {#snippet orderAlert()}
@@ -110,8 +116,9 @@
 				Check your
 				{#each summary.fields as field, i (field.href)}{#if i > 0}{i === summary.fields.length - 1
 							? ' and '
-							: ', '}{/if}<a class="font-bold underline underline-offset-4" href={field.href}>{field.label}</a>{/each},
-				then reserve again.
+							: ', '}{/if}<a class="{focusRing} font-bold underline underline-offset-4" href={field.href}>
+						{field.label}
+					</a>{/each}, then reserve again.
 			</span>
 		</div>
 	{:else if sendFailed}
@@ -141,12 +148,7 @@
 				The bakery hasn't put bread up for pre‑order yet. {#if bakery.phone}Call {bakery.phone} to order by phone.{/if}
 			</p>
 			{#if bakery.phone}
-				<a
-					class="inline-flex min-h-(--size-control) items-center rounded-pill bg-surface px-6 py-3 font-bold text-brand no-underline shadow-[inset_0_0_0_var(--border-base)_var(--color-brand)] hover:bg-quiet"
-					href="tel:{bakery.phone.replace(/[^\d+]/g, '')}"
-				>
-					Call {bakery.phone}
-				</a>
+				<Button variant="secondary" href="tel:{bakery.phone.replace(/[^\d+]/g, '')}">Call {bakery.phone}</Button>
 			{/if}
 		</div>
 	</div>
@@ -258,9 +260,7 @@
 								role="radio"
 								aria-checked={checked}
 								aria-disabled={off ? 'true' : undefined}
-								tabindex={checked || (!v.date && d === days.find((x) => x.state !== 'closed' && x.state !== 'too_late'))
-									? 0
-									: -1}
+								tabindex={d.date === dayTab ? 0 : -1}
 								type={off ? 'button' : 'submit'}
 								name={off ? undefined : 'pick-date'}
 								value={d.date}
@@ -286,7 +286,7 @@
 							Pickup time<span class="mt-1 block font-body text-base font-normal text-muted">{date(v.date)}</span>
 						</h2>
 						{#if slotTaken}
-							<div class="mb-4">
+							<div class="{focusRing} mb-4" tabindex="-1" use:focusOnMount>
 								<Alert title="{time(slotTaken)} just filled up.">
 									Your bread is still in your order. Pick another time to reserve it.
 								</Alert>
@@ -305,15 +305,15 @@
 								</p>
 								{#if nextOpen}
 									{@const next = nextOpen}
-									<button
-										class="inline-flex min-h-(--size-control) items-center rounded-pill bg-surface px-6 py-3 font-bold text-brand shadow-[inset_0_0_0_var(--border-base)_var(--color-brand)] hover:bg-quiet"
+									<Button
+										variant="secondary"
 										name="pick-date"
 										value={next.date}
 										formaction="?/day"
-										onclick={(e) => change(e, () => (v = { ...v, date: next.date, slotStart: '' }))}
+										onclick={(e: MouseEvent) => change(e, () => (v = { ...v, date: next.date, slotStart: '' }))}
 									>
 										Show {dayParts(next.date).weekday}
-									</button>
+									</Button>
 								{/if}
 							</div>
 						{:else}
@@ -333,7 +333,7 @@
 										role="radio"
 										aria-checked={checked}
 										aria-disabled={off ? 'true' : undefined}
-										tabindex={checked || (!v.slotStart && s === daySlots.find((x) => x.state === 'open')) ? 0 : -1}
+										tabindex={start === slotTab ? 0 : -1}
 										type={off ? 'button' : 'submit'}
 										name={off ? undefined : 'pick-slot'}
 										value={start}
@@ -386,7 +386,7 @@
 					</div>
 					<p class="mt-3 text-muted">
 						We keep your details for 30 days after pickup. <a
-							class="font-bold underline underline-offset-4"
+							class="{focusRing} font-bold underline underline-offset-4"
 							href="/privacy"
 						>
 							Privacy notice
@@ -401,7 +401,10 @@
 						<b class="font-display text-xl leading-tight font-bold">Your order</b>
 					</span>
 				</h2>
-				{#if summary || sendFailed || rateLimited}<div class="mb-4">{@render orderAlert()}</div>{/if}
+				{#if summary || sendFailed || rateLimited}
+					<!-- Focus moves to the message after a failed submit (design: Accessibility). -->
+					<div class="{focusRing} mb-4" tabindex="-1" use:focusOnMount>{@render orderAlert()}</div>
+				{/if}
 				<ul class="grid list-none gap-2 p-0">
 					{#each lines as l (l.product.id)}
 						<li class="flex items-start justify-between gap-3 tabular-nums @max-[14rem]:flex-col @max-[14rem]:gap-0">

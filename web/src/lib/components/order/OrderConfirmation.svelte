@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { formatDate, formatPrice, formatTime } from '#lib/format.ts';
 	import { dayParts, keepEndTogether, laterPart } from '#lib/order/display.ts';
 	import type { Confirmation, CustomerBakery } from './types.ts';
@@ -25,11 +27,7 @@
 
 <div class="grid gap-5">
 	<section class={card}>
-		<span
-			class="inline-flex items-center justify-self-start rounded-pill bg-success-soft px-3 py-1 text-sm font-bold whitespace-nowrap text-success"
-		>
-			Reserved
-		</span>
+		<div><Badge tone="ok">Reserved</Badge></div>
 		<div class="grid grid-cols-1 gap-4 @min-[30rem]:grid-cols-[minmax(0,1fr)_auto] @min-[30rem]:items-center">
 			<div class="grid gap-3">
 				<h1
@@ -88,12 +86,6 @@
 		</p>
 	</section>
 
-	<div>
-		<a
-			class="inline-flex min-h-(--size-control) w-full items-center justify-center rounded-pill bg-surface px-6 py-3 font-bold text-brand no-underline min-[600px]:w-auto shadow-[inset_0_0_0_var(--border-base)_var(--color-brand)] hover:bg-quiet"
-			href="/"
-		>
-			Order more bread
-		</a>
-	</div>
+	<!-- Full width on phones (approved confirmation-01). -->
+	<div class="grid min-[600px]:block"><Button variant="secondary" href="/">Order more bread</Button></div>
 </div>

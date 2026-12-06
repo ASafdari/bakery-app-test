@@ -6,3 +6,7 @@ export function controlClass(error: boolean, width = 'w-full'): string {
 		error ? 'border-danger' : 'border-line-strong'
 	].join(' ');
 }
+
+/** The token focus ring every control shows for keyboard focus (WCAG 2.4.7). */
+export const focusRing =
+	'focus-visible:outline-(length:--border-focus) focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-solid';

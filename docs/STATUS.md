@@ -11,6 +11,7 @@
 - **Slice PRs:** slice 0 walking skeleton · https://github.com/ASafdari/bakery-app-test/pull/5 · merged
   · slice 1 owner manages bread · https://github.com/ASafdari/bakery-app-test/pull/7 · merged
   · slice 2 hours, slots, closed dates, details · https://github.com/ASafdari/bakery-app-test/pull/8 · merged
+  · deploy fix: migrator image, GSS probe, Caddy /live matcher · https://github.com/ASafdari/bakery-app-test/pull/9 · merged
 - **Next step:** Slice 3 PR (owner pushes and opens it); run e2e before merge; then slice 4.
 - **Accepted risks:** one host, no backups, no telemetry export, per-account lockout (design Q1, Q5, Q6, Q9).
 

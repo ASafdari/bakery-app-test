@@ -79,8 +79,12 @@ public sealed partial class PlaceOrderHandler(OrderingDbContext db, CatalogServi
         };
         row.Lines.AddRange(lines.Select(l => new OrderLineRow
         {
-            OrderId = row.Id, LineNo = l.LineNo, ProductId = l.ProductId, ProductName = l.ProductName,
-            UnitPriceCents = l.UnitPriceCents, Quantity = l.Quantity,
+            OrderId = row.Id,
+            LineNo = l.LineNo,
+            ProductId = l.ProductId,
+            ProductName = l.ProductName,
+            UnitPriceCents = l.UnitPriceCents,
+            Quantity = l.Quantity,
         }));
         db.Orders.Add(row);
         db.Outbox.Add(new OutboxRow

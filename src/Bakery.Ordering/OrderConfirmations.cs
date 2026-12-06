@@ -16,7 +16,13 @@ public sealed class OrderConfirmations(OrderingDbContext db, ScheduleService sch
             .Where(o => o.Id == id)
             .Select(o => new
             {
-                o.Code, o.Status, o.PickupDate, o.SlotStart, o.Email, o.TotalCents, o.ConfirmationTokenHash,
+                o.Code,
+                o.Status,
+                o.PickupDate,
+                o.SlotStart,
+                o.Email,
+                o.TotalCents,
+                o.ConfirmationTokenHash,
                 Lines = o.Lines.OrderBy(l => l.LineNo).Select(l => new ConfirmationLineDto(l.ProductName, l.UnitPriceCents, l.Quantity)).ToList(),
             })
             .SingleOrDefaultAsync(ct);

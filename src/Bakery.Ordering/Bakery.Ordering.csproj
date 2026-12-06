@@ -3,6 +3,18 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Bakery.SharedKernel/Bakery.SharedKernel.csproj" />
+    <!-- Public module APIs only: CatalogService.GetForOrderAsync, ScheduleService.GetSlotPlanAsync,
+         SettingsService.GetClockAsync; and the seams Scheduling and Settings declare (IBookedSlots, IFutureOrders). -->
+    <ProjectReference Include="../Bakery.Catalog/Bakery.Catalog.csproj" />
+    <ProjectReference Include="../Bakery.Scheduling/Bakery.Scheduling.csproj" />
+    <ProjectReference Include="../Bakery.Settings/Bakery.Settings.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bakery.Ordering.Tests" />
   </ItemGroup>
 </Project>

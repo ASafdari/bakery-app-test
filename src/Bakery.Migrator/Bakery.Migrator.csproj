@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Bakery.Catalog/Bakery.Catalog.csproj" />
+    <ProjectReference Include="../Bakery.Ordering/Bakery.Ordering.csproj" />
     <ProjectReference Include="../Bakery.Scheduling/Bakery.Scheduling.csproj" />
     <ProjectReference Include="../Bakery.Settings/Bakery.Settings.csproj" />
   </ItemGroup>

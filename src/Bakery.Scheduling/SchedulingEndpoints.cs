@@ -14,6 +14,8 @@ public static class SchedulingEndpoints
         // Anonymous on purpose: customers pick a slot on the order page without signing in (AC-002).
         endpoints.MapGet("/api/slots", GetSlots).AllowAnonymous().WithName("ListSlots")
             .Produces<SlotDto[]>().ProducesProblem(StatusCodes.Status400BadRequest);
+        // Anonymous on purpose: the order page shows today's hours and the cancel cutoff to every visitor.
+        endpoints.MapGet("/api/schedule/public", GetPublicSchedule).AllowAnonymous().WithName("GetPublicSchedule");
 
         var schedule = endpoints.MapGroup("/api/admin/schedule").RequireAuthorization(Permissions.AdminSchedule);
         schedule.MapGet("", GetSchedule).WithName("AdminGetSchedule");
@@ -26,8 +28,8 @@ public static class SchedulingEndpoints
         return endpoints;
     }
 
-    /// <summary>Slots for one date; remaining is the full capacity until Ordering counts bookings (slice 3).</summary>
-    private static async Task<IResult> GetSlots(DateOnly date, ScheduleService schedule, CancellationToken ct)
+    /// <summary>Slots for one date with the places left: capacity minus the orders Ordering counted (AC-002, AC-022).</summary>
+    private static async Task<IResult> GetSlots(DateOnly date, ScheduleService schedule, IBookedSlots booked, CancellationToken ct)
     {
         if (!BookingWindow.IsInWindow(date, await schedule.TodayAsync(ct)))
         {
@@ -36,15 +38,24 @@ public static class SchedulingEndpoints
         }
 
         var plan = await schedule.GetSlotPlanAsync(date, ct);
-        var state = plan switch
+        var taken = await booked.BookedAsync(date, ct);
+        return TypedResults.Ok(plan.Starts.Select(start =>
         {
-            { Closed: true } => SlotState.Closed,
-            { TooLate: true } => SlotState.TooLate,
-            { Capacity: <= 0 } => SlotState.Full,
-            _ => SlotState.Open,
-        };
-        return TypedResults.Ok(plan.Starts.Select(s => new SlotDto(s, plan.Capacity, state)).ToArray());
+            // A lowered capacity can leave a slot over it (AC-022): it shows 0 left, never a negative number.
+            var remaining = Math.Max(0, plan.Capacity - taken.GetValueOrDefault(start));
+            var state = plan switch
+            {
+                { Closed: true } => SlotState.Closed,
+                { TooLate: true } => SlotState.TooLate,
+                _ when remaining == 0 => SlotState.Full,
+                _ => SlotState.Open,
+            };
+            return new SlotDto(start, remaining, state);
+        }).ToArray());
     }
+
+    private static async Task<Ok<PublicScheduleDto>> GetPublicSchedule(ScheduleService schedule, CancellationToken ct) =>
+        TypedResults.Ok(await schedule.GetPublicAsync(ct));
 
     private static async Task<Ok<ScheduleDto>> GetSchedule(ScheduleService schedule, CancellationToken ct) =>
         TypedResults.Ok(await schedule.GetAsync(ct));

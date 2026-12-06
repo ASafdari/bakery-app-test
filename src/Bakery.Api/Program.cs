@@ -1,4 +1,6 @@
+using System.Net;
 using System.Security.Claims;
+using System.Threading.RateLimiting;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Bakery.Api;
@@ -67,6 +69,16 @@ builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
     document.Info.Version = "v1";
     return Task.CompletedTask;
 }));
+// Design Q2: 10 anonymous writes per 10 minutes per customer address. /api is reachable only from the BFF (Caddy
+// doesn't route it), so the BFF's X-Forwarded-For carries the customer's address (design, Slice 3 rules).
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(RateLimits.PublicWrites, context => RateLimitPartition.GetFixedWindowLimiter(
+        CustomerAddress(context),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+});
+
 builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"]);
 
 builder.Services
@@ -76,6 +88,9 @@ builder.Services
     .AddOrdering(builder.Configuration)
     .AddNotifications(builder.Configuration)
     .AddStaff(builder.Configuration);
+// Seams the lower modules declare and Ordering implements (design, Slice 3 rules).
+builder.Services.AddScoped<IBookedSlots>(sp => sp.GetRequiredService<SlotCounters>());
+builder.Services.AddScoped<IFutureOrders>(sp => sp.GetRequiredService<FutureOrders>());
 
 var app = builder.Build();
 
@@ -83,6 +98,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -102,5 +118,12 @@ app.MapGet("/api/me", (ClaimsPrincipal user) => TypedResults.Ok(new MeResponse(
 app.MapCatalog().MapScheduling().MapSettings().MapOrdering().MapNotifications().MapStaff();
 
 await app.RunAsync();
+
+// The first X-Forwarded-For entry is what the BFF set; without one (tests, probes) the connection's own address.
+static string CustomerAddress(HttpContext context) =>
+    context.Request.Headers["X-Forwarded-For"].ToString().Split(',')[0].Trim() is { Length: > 0 } forwarded
+    && IPAddress.TryParse(forwarded, out var address)
+        ? address.ToString()
+        : context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
 public partial class Program;

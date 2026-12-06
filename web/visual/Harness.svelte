@@ -17,8 +17,14 @@
 		longBread,
 		timeZones
 	} from './fixtures.ts';
+	import CustomerShell from '#lib/components/order/CustomerShell.svelte';
+	import OrderConfirmation from '#lib/components/order/OrderConfirmation.svelte';
+	import OrderForm from '#lib/components/order/OrderForm.svelte';
+	import * as o from './order-fixtures.ts';
 
 	let { screen }: { screen: string } = $props();
+	const openToday = 'Open today 07:00–18:00';
+	const page = (bakery = o.customerBakery) => ({ bakery, schedule: o.schedule, products: o.products, ...o.week() });
 	const edit = {
 		name: 'Seeded rye',
 		description: 'Sunflower, pumpkin, flax',
@@ -28,7 +34,59 @@
 	};
 </script>
 
-{#if screen === 'admin-bread-list'}
+{#if screen.startsWith('order-')}
+	{@const long = screen === 'order-long'}
+	<CustomerShell bakeryName={long ? o.longCustomerBakery.name : o.customerBakery.name} hours={openToday}>
+		{#if screen === 'order-default'}
+			<OrderForm {...page()} values={o.chosen} />
+		{:else if screen === 'order-errors'}
+			<OrderForm
+				{...page()}
+				values={{ ...o.chosen, name: '', email: 'ana.ruiz@' }}
+				errors={{
+					name: 'Enter your name so we can find your order',
+					email: 'Enter a full email address, like ana@example.com'
+				}}
+			/>
+		{:else if screen === 'order-slot-taken'}
+			<OrderForm
+				{...page()}
+				{...o.week({ '2026-11-28': o.saturdayTaken })}
+				values={{ ...o.chosen, slotStart: '' }}
+				slotTaken="09:30"
+			/>
+		{:else if screen === 'order-day-full'}
+			<OrderForm
+				{...page()}
+				{...o.week({ '2026-11-24': o.allFull })}
+				values={{ ...o.chosen, date: '2026-11-24', slotStart: '' }}
+			/>
+		{:else if screen === 'order-cutoff'}
+			<OrderForm
+				{...page()}
+				{...o.week({ '2026-11-24': o.tooLate, '2026-11-25': o.fewLeft })}
+				values={{ ...o.chosen, date: '2026-11-25', slotStart: '' }}
+			/>
+		{:else if screen === 'order-send-failed'}
+			<OrderForm {...page()} values={o.chosen} sendFailed />
+		{:else if screen === 'order-long'}
+			<OrderForm {...page(o.longCustomerBakery)} products={o.longProducts} values={o.longChosen} />
+		{:else if screen === 'order-empty'}
+			<OrderForm {...page()} products={[]} />
+		{/if}
+	</CustomerShell>
+{:else if screen.startsWith('confirmation-')}
+	<CustomerShell bakeryName={screen === 'confirmation-long' ? o.longCustomerBakery.name : o.customerBakery.name} narrow>
+		<OrderConfirmation
+			bakery={o.customerBakery}
+			order={screen === 'confirmation-many'
+				? o.manyConfirmation
+				: screen === 'confirmation-long'
+					? o.longConfirmation
+					: o.confirmation}
+		/>
+	</CustomerShell>
+{:else if screen === 'admin-bread-list'}
 	<AdminShell bakeryName={BAKERY} current="bread"><BreadList products={bread} /></AdminShell>
 {:else if screen === 'admin-bread-edit-error'}
 	<AdminShell bakeryName={BAKERY} current="bread">

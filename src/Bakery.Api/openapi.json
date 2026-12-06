@@ -97,6 +97,26 @@
         }
       }
     },
+    "/api/schedule/public": {
+      "get": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "GetPublicSchedule",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicScheduleDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/public": {
       "get": {
         "tags": [
@@ -110,6 +130,114 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PublicSettingsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "tags": [
+          "OrderEndpoints"
+        ],
+        "operationId": "PlaceOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedOrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/confirmation": {
+      "get": {
+        "tags": [
+          "OrderEndpoints"
+        ],
+        "operationId": "GetOrderConfirmation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "t",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -520,6 +648,78 @@
           }
         }
       },
+      "ConfirmationDto": {
+        "required": [
+          "code",
+          "status",
+          "date",
+          "slotStart",
+          "email",
+          "lines",
+          "totalCents",
+          "cancelUntilDate",
+          "cancelUntilTime"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slotStart": {
+            "type": "string",
+            "format": "time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfirmationLineDto"
+            }
+          },
+          "totalCents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelUntilDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "cancelUntilTime": {
+            "type": "string",
+            "format": "time"
+          }
+        }
+      },
+      "ConfirmationLineDto": {
+        "required": [
+          "name",
+          "unitPriceCents",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unitPriceCents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DayHours": {
         "required": [
           "day",
@@ -543,6 +743,23 @@
               "null",
               "string"
             ],
+            "format": "time"
+          }
+        }
+      },
+      "DayHoursDto": {
+        "required": [
+          "opens",
+          "closes"
+        ],
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "string",
+            "format": "time"
+          },
+          "closes": {
+            "type": "string",
             "format": "time"
           }
         }
@@ -603,6 +820,23 @@
           }
         }
       },
+      "LineRequest": {
+        "required": [
+          "productId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "MeResponse": {
         "required": [
           "subject",
@@ -618,6 +852,73 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "OrderStatus": {
+        "enum": [
+          "reserved",
+          "collected",
+          "no_show",
+          "cancelled"
+        ]
+      },
+      "PlacedOrderDto": {
+        "required": [
+          "orderId",
+          "code",
+          "confirmationToken"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "confirmationToken": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaceOrderRequest": {
+        "required": [
+          "lines",
+          "date",
+          "slotStart",
+          "name",
+          "email",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineRequest"
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slotStart": {
+            "type": "string",
+            "format": "time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -722,6 +1023,29 @@
           },
           "onSale": {
             "type": "boolean"
+          }
+        }
+      },
+      "PublicScheduleDto": {
+        "required": [
+          "cutoffDayBefore",
+          "today"
+        ],
+        "type": "object",
+        "properties": {
+          "cutoffDayBefore": {
+            "type": "string",
+            "format": "time"
+          },
+          "today": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DayHoursDto"
+              }
+            ]
           }
         }
       },
@@ -951,6 +1275,9 @@
     },
     {
       "name": "SettingsEndpoints"
+    },
+    {
+      "name": "OrderEndpoints"
     }
   ]
 }

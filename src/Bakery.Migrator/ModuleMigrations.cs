@@ -1,4 +1,5 @@
 using Bakery.Catalog;
+using Bakery.Ordering;
 using Bakery.Scheduling;
 using Bakery.Settings;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +21,13 @@ public static class ModuleMigrations
             await settings.Database.MigrateAsync(ct);
         }
 
-        await using var scheduling = new SchedulingDbContext(Options<SchedulingDbContext>(connectionString, SchedulingDb.Configure));
-        await scheduling.Database.MigrateAsync(ct);
+        await using (var scheduling = new SchedulingDbContext(Options<SchedulingDbContext>(connectionString, SchedulingDb.Configure)))
+        {
+            await scheduling.Database.MigrateAsync(ct);
+        }
+
+        await using var ordering = new OrderingDbContext(Options<OrderingDbContext>(connectionString, OrderingDb.Configure));
+        await ordering.Database.MigrateAsync(ct);
     }
 
     private static DbContextOptions<T> Options<T>(

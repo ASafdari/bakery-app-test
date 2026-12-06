@@ -30,6 +30,11 @@ export const actions: Actions = {
 		}
 		const { response, error: problem } = result;
 		if (response.status === 400) return fail(400, { values: parsed.values, errors: detailsApiErrors(problem) });
+		// Pickup times are stored in the bakery's zone, so the API refuses a new one while orders are reserved (AC-028).
+		if (response.status === 409 && problem && 'code' in problem && problem.code === 'settings.time_zone_locked') {
+			const detail = 'detail' in problem && typeof problem.detail === 'string' ? problem.detail : '';
+			return fail(409, { values: parsed.values, errors: { timeZone: detail } });
+		}
 		if (response.status >= 500) return fail(503, { values: parsed.values, saveFailed: true });
 		if (!response.ok) apiFailure(event, response, 'The bakery details are missing.');
 		return { saved: true };

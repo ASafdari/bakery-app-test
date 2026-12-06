@@ -75,6 +75,13 @@ public class OrderRulesTests
     }
 
     [Fact]
+    public void Rejects_an_empty_line_instead_of_failing()
+    {
+        // JSON `"lines": [null]` binds to a null element; it must be a field error, not a 500.
+        AssertInvalid(OrderRules.Validate(Order() with { Lines = [null!] }), "ordering.validation", "lines");
+    }
+
+    [Fact]
     public void Rejects_the_same_bread_twice()
     {
         AssertInvalid(OrderRules.Validate(Order(lines: [new LineRequest(Rye, 1), new LineRequest(Rye, 2)])), "ordering.validation", "lines");

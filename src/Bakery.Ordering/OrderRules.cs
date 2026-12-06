@@ -36,6 +36,13 @@ internal static class OrderRules
             fields["phone"] = [$"Enter a phone number with at least {PhoneMinDigits} digits, or leave it empty."];
         }
 
+        // A JSON null element binds as null despite the non-nullable type.
+        if (lines.Any(l => l is null))
+        {
+            fields["lines"] = ["Choose at least one bread."];
+            return Result<ValidOrder>.Fail(new Error("ordering.validation", "Check the highlighted fields.", ErrorKind.Validation, fields));
+        }
+
         if (lines.Count == 0 || lines.Select(l => l.ProductId).Distinct().Count() != lines.Count)
         {
             fields["lines"] = ["Choose at least one bread."];

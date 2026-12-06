@@ -93,6 +93,17 @@ public sealed class ScheduleService(SchedulingDbContext db, SettingsService sett
             !BookingWindow.IsBookable(date, clock.Now, clock.Zone, config.CutoffDayBefore), config.CapacityPerSlot, starts);
     }
 
+    /// <summary>The cutoff and today's opening hours (none on a closed weekday or closed date), for the order page.</summary>
+    public async Task<PublicScheduleDto> GetPublicAsync(CancellationToken ct)
+    {
+        var today = (await settings.GetClockAsync(ct)).Today;
+        var config = await Config(db.Config.AsNoTracking(), ct);
+        var hours = await db.WeekHours.AsNoTracking().SingleAsync(d => d.Day == today.DayOfWeek, ct);
+        var closedDate = await db.ClosedDates.AnyAsync(d => d.Date == today, ct);
+        var todayHours = !closedDate && hours is { Opens: { } opens, Closes: { } closes } ? new DayHoursDto(opens, closes) : null;
+        return new PublicScheduleDto(config.CutoffDayBefore, todayHours);
+    }
+
     /// <summary>Today in the bakery's time zone, for checking the booking window.</summary>
     internal async Task<DateOnly> TodayAsync(CancellationToken ct) => (await settings.GetClockAsync(ct)).Today;
 

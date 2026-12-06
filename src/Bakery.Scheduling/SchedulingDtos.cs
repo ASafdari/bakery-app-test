@@ -17,3 +17,8 @@ public sealed record SlotPlan(DateOnly Date, bool Closed, bool TooLate, int Capa
 public sealed record ClosedDateInput(DateOnly Date, string? Note);
 
 public sealed record ClosedDateDto(DateOnly Date, string? Note);
+
+/// <summary>What the order page shows besides slots: today's hours in its header and the cutoff for cancelling.</summary>
+public sealed record PublicScheduleDto(TimeOnly CutoffDayBefore, DayHoursDto? Today);
+
+public sealed record DayHoursDto(TimeOnly Opens, TimeOnly Closes);

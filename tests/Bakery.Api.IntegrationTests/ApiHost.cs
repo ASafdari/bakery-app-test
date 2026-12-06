@@ -37,6 +37,8 @@ public sealed class ApiHost(string connectionString, TimeProvider? time = null) 
         builder.UseSetting("ConnectionStrings:Bakery", connectionString);
         builder.UseSetting("Auth:Authority", Issuer);
         builder.UseSetting("Auth:Audience", Audience);
+        // Keeps test output to the results; the API's own warnings and errors still show.
+        builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.ConfigureTestServices(services =>
         {
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Bakery.Settings;
 
 /// <summary>The Settings module's public API: bakery details (AC-026) and the bakery clock other modules use.</summary>
-public sealed class SettingsService(SettingsDbContext db, TimeProvider time)
+public sealed class SettingsService(SettingsDbContext db, TimeProvider time, IFutureOrders futureOrders)
 {
     public async Task<SettingsDto> GetAsync(CancellationToken ct)
     {
@@ -27,6 +27,11 @@ public sealed class SettingsService(SettingsDbContext db, TimeProvider time)
         }
 
         var b = await Row(db.Bakery, ct);
+        if (valid.TimeZone != b.TimeZone && await TimeZoneLock(b.TimeZone, ct) is { } locked)
+        {
+            return Result<SettingsDto>.Fail(locked);
+        }
+
         b.Name = valid.BakeryName;
         b.Address = valid.Address;
         b.Phone = valid.Phone;
@@ -45,6 +50,19 @@ public sealed class SettingsService(SettingsDbContext db, TimeProvider time)
     {
         var zoneId = await db.Bakery.AsNoTracking().Select(b => b.TimeZone).SingleAsync(ct);
         return BakeryClock.At(time.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(zoneId));
+    }
+
+    /// <summary>
+    /// Pickup dates and slot times are stored in the bakery's local time, so a new zone would move every future
+    /// order (AC-028). The whole save is refused, so nothing half-saves (design, Slice 3 rules).
+    /// </summary>
+    private async Task<Error?> TimeZoneLock(string currentZone, CancellationToken ct)
+    {
+        var today = BakeryClock.At(time.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(currentZone)).Today;
+        var count = await futureOrders.CountReservedAfterAsync(today, ct);
+        return count == 0 ? null : new Error("settings.time_zone_locked",
+            (count == 1 ? "1 reserved order is" : $"{count} reserved orders are")
+            + " after today. Change the time zone once they've been collected or cancelled.", ErrorKind.Conflict);
     }
 
     // The migration seeds the row; without it the database wasn't migrated, which is a deploy fault.

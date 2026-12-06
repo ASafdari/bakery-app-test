@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Bakery.Api;
 using Bakery.Api.Health;
@@ -50,7 +51,15 @@ foreach (var permission in Permissions.All)
 }
 
 // Numbers must be JSON numbers, not strings: stricter input, and the OpenAPI document says "integer".
-builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+// Enums travel as snake_case strings, as the API contract writes them (slot state `too_late`, day `monday`).
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false));
+});
+// Unbound bodies get ASP.NET's 400 in every environment (design, API contract). Development
+// would otherwise throw, and the exception handler would turn that into a 500.
+builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
 {

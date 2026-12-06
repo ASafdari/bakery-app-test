@@ -53,6 +53,70 @@
         }
       }
     },
+    "/api/slots": {
+      "get": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "ListSlots",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlotDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/public": {
+      "get": {
+        "tags": [
+          "SettingsEndpoints"
+        ],
+        "operationId": "GetPublicSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSettingsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products": {
       "get": {
         "tags": [
@@ -213,10 +277,287 @@
           }
         }
       }
+    },
+    "/api/admin/schedule": {
+      "get": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "AdminGetSchedule",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "AdminSaveSchedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/closed-dates": {
+      "get": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "AdminListClosedDates",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClosedDateDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "AdminCloseDate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosedDateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosedDateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/closed-dates/{date}": {
+      "delete": {
+        "tags": [
+          "SchedulingEndpoints"
+        ],
+        "operationId": "AdminReopenDate",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/settings": {
+      "get": {
+        "tags": [
+          "SettingsEndpoints"
+        ],
+        "operationId": "AdminGetSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SettingsEndpoints"
+        ],
+        "operationId": "AdminSaveSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ClosedDateDto": {
+        "required": [
+          "date",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ClosedDateInput": {
+        "required": [
+          "date",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DayHours": {
+        "required": [
+          "day",
+          "opens",
+          "closes"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "opens": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "closes": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          }
+        }
+      },
+      "DayOfWeek": {
+        "enum": [
+          "sunday",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday"
+        ]
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -383,6 +724,218 @@
             "type": "boolean"
           }
         }
+      },
+      "PublicSettingsDto": {
+        "required": [
+          "bakeryName",
+          "address",
+          "phone",
+          "timeZone",
+          "dateFormat",
+          "timeFormat",
+          "priceFormat",
+          "privacyNotice"
+        ],
+        "type": "object",
+        "properties": {
+          "bakeryName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "dateFormat": {
+            "type": "string"
+          },
+          "timeFormat": {
+            "type": "string"
+          },
+          "priceFormat": {
+            "type": "string"
+          },
+          "privacyNotice": {
+            "type": "string"
+          }
+        }
+      },
+      "ScheduleDto": {
+        "required": [
+          "week",
+          "slotMinutes",
+          "capacityPerSlot",
+          "cutoffDayBefore"
+        ],
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayHours"
+            }
+          },
+          "slotMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "capacityPerSlot": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cutoffDayBefore": {
+            "type": "string",
+            "format": "time"
+          }
+        }
+      },
+      "ScheduleInput": {
+        "required": [
+          "week",
+          "slotMinutes",
+          "capacityPerSlot",
+          "cutoffDayBefore"
+        ],
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayHours"
+            }
+          },
+          "slotMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "capacityPerSlot": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cutoffDayBefore": {
+            "type": "string",
+            "format": "time"
+          }
+        }
+      },
+      "SettingsDto": {
+        "required": [
+          "bakeryName",
+          "address",
+          "phone",
+          "senderEmail",
+          "timeZone",
+          "dateFormat",
+          "timeFormat",
+          "priceFormat",
+          "privacyNotice"
+        ],
+        "type": "object",
+        "properties": {
+          "bakeryName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "senderEmail": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "dateFormat": {
+            "type": "string"
+          },
+          "timeFormat": {
+            "type": "string"
+          },
+          "priceFormat": {
+            "type": "string"
+          },
+          "privacyNotice": {
+            "type": "string"
+          }
+        }
+      },
+      "SettingsInput": {
+        "required": [
+          "bakeryName",
+          "address",
+          "phone",
+          "senderEmail",
+          "timeZone",
+          "dateFormat",
+          "timeFormat",
+          "priceFormat",
+          "privacyNotice"
+        ],
+        "type": "object",
+        "properties": {
+          "bakeryName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "senderEmail": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "dateFormat": {
+            "type": "string"
+          },
+          "timeFormat": {
+            "type": "string"
+          },
+          "priceFormat": {
+            "type": "string"
+          },
+          "privacyNotice": {
+            "type": "string"
+          }
+        }
+      },
+      "SlotDto": {
+        "required": [
+          "start",
+          "remaining",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "time"
+          },
+          "remaining": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SlotState"
+          }
+        }
+      },
+      "SlotState": {
+        "enum": [
+          "open",
+          "full",
+          "closed",
+          "too_late"
+        ]
       }
     }
   },
@@ -392,6 +945,12 @@
     },
     {
       "name": "CatalogEndpoints"
+    },
+    {
+      "name": "SchedulingEndpoints"
+    },
+    {
+      "name": "SettingsEndpoints"
     }
   ]
 }

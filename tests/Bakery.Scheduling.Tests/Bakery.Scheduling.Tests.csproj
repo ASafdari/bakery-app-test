@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bakery.Scheduling/Bakery.Scheduling.csproj" />
+  </ItemGroup>
+</Project>

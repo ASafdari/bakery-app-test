@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { summarize } from './form.ts';
 
 /** The admin bread form, as posted (AC-020). The API checks again; this gives errors without a round trip. */
 export const productInput = z.object({
@@ -48,9 +49,6 @@ export const fieldLabels = {
 } as const satisfies Record<keyof ProductInput, string>;
 
 /** Error summary entries, in form order, each linking to its field (design: Accessibility). */
-export function errorSummary(errors: FieldErrors): { href: string; label: string; message: string }[] {
-	return (Object.keys(fieldLabels) as (keyof ProductInput)[]).flatMap((field) => {
-		const message = errors[field];
-		return message ? [{ href: `#field-${field}`, label: fieldLabels[field], message }] : [];
-	});
+export function errorSummary(errors: FieldErrors) {
+	return summarize(errors, fieldLabels);
 }

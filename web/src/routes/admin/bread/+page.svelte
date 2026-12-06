@@ -7,6 +7,6 @@
 
 <svelte:head><title>Bread · Admin</title></svelte:head>
 
-<AdminShell bakeryName={data.bakeryName} current="bread">
-	<BreadList products={data.products} />
+<AdminShell bakeryName={data.bakery.name} current="bread">
+	<BreadList products={data.products} priceFormat={data.bakery.priceFormat} />
 </AdminShell>

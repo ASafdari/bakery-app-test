@@ -1,5 +1,4 @@
 import { apiClient, apiFailure } from '#lib/server/api.ts';
-import { BAKERY_NAME_UNTIL_SETTINGS } from '#lib/server/admin.ts';
 import { requirePermission } from '#lib/server/auth.ts';
 import { priceInput, saveBread } from '#lib/server/bread.ts';
 import { Permissions } from '#lib/permissions.ts';
@@ -12,7 +11,6 @@ export const load: PageServerLoad = async (event) => {
 	});
 	if (!data) apiFailure(event, response, 'That bread doesn’t exist.');
 	return {
-		bakeryName: BAKERY_NAME_UNTIL_SETTINGS,
 		name: data.name,
 		values: {
 			name: data.name,

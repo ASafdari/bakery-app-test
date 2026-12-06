@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { controlClass } from './control.ts';
 
 	type Props = { label: string; name: string; optional?: boolean; error?: string; hint?: string } & HTMLInputAttributes;
 	let { label, name, optional = false, error, hint, ...input }: Props = $props();
@@ -17,9 +18,7 @@
 		{name}
 		aria-invalid={error ? 'true' : undefined}
 		aria-describedby={describedBy}
-		class="w-full min-h-(--size-control) rounded-md border-(length:--border-base) bg-surface px-4 py-3 text-text placeholder:text-muted focus-visible:outline-(length:--border-focus) focus-visible:outline-focus focus-visible:outline-solid {error
-			? 'border-danger'
-			: 'border-line-strong'}"
+		class={controlClass(!!error)}
 		{...input}
 	/>
 	{#if error}

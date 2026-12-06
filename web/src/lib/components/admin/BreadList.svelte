@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
-	import { formatPrice } from '#lib/format.ts';
+	import { formatPrice, type PriceFormat } from '#lib/format.ts';
 
 	export type BreadRow = { id: string; name: string; priceCents: number; maxPerOrder: number; onSale: boolean };
-	let { products }: { products: BreadRow[] } = $props();
+	let { products, priceFormat = 'euro-dot' }: { products: BreadRow[]; priceFormat?: PriceFormat } = $props();
 	// Breakpoints are in px on purpose, like the approved mockups: at 200 % text a 768 px screen keeps its layout.
 </script>
 
@@ -41,7 +41,7 @@
 				>
 					<span class="font-bold break-words min-[600px]:max-[959px]:max-w-[25rem]">{p.name}</span>
 					<span class="text-muted tabular-nums min-[600px]:col-start-1">
-						{formatPrice(p.priceCents)} · up to&nbsp;{p.maxPerOrder} per&nbsp;order
+						{formatPrice(p.priceCents, priceFormat)} · up to&nbsp;{p.maxPerOrder} per&nbsp;order
 					</span>
 					<span
 						class="flex items-center justify-end gap-2 min-[600px]:col-start-2 min-[600px]:row-span-2 min-[600px]:row-start-1"

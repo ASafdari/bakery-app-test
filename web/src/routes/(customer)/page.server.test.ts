@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { json, postEvent, sent } from '#lib/server/test-event.ts';
-import { actions } from './+page.server.ts';
+import { actions, load } from './+page.server.ts';
 
 vi.mock('#lib/server/runtime-config.ts', () => ({ config: () => ({ apiUrl: 'http://api.test' }) }));
 
@@ -126,5 +126,46 @@ describe('without JavaScript, the page round-trips each choice', () => {
 		const { event } = postEvent('/', { ...order, 'pick-slot': '10:00' }, undefined, api(json(201, {})));
 
 		await expect(run('slot', event)).resolves.toMatchObject({ values: { slotStart: '10:00', date: '2026-11-28' } });
+	});
+});
+
+describe('order page load', () => {
+	const bakery = { timeZone: 'Europe/Amsterdam' };
+	const schedule = { cutoffDayBefore: '18:00:00', today: null };
+	const slot = { start: '09:30:00', remaining: 3, state: 'open' };
+	const event = (slots: () => Response) => {
+		const { event: e } = postEvent('/', {}, undefined, (request) => {
+			const path = new URL(request.url).pathname;
+			if (path === '/api/products') return json(200, [rye]);
+			if (path === '/api/schedule/public') return json(200, schedule);
+			return slots();
+		});
+		return { ...e, parent: async () => ({ bakery }) };
+	};
+	const run = (e: unknown) => (load as (e: unknown) => Promise<unknown>)(e);
+
+	it('offers the next seven days with their times (AC-002)', async () => {
+		const page = (await run(event(() => json(200, [slot])))) as { days: { state: string }[] };
+
+		expect(page.days).toHaveLength(7);
+		expect(page.days.every((d) => d.state === 'open')).toBe(true);
+	});
+
+	it('says the service is down rather than showing a day as closed when its times fail to load', async () => {
+		await expect(run(event(() => new Response(null, { status: 500 })))).rejects.toMatchObject({ status: 502 });
+	});
+});
+
+describe('the no-JavaScript choices accept only what the page offers', () => {
+	it.each([
+		['step', { step: 'not-a-product:1' }],
+		['day', { 'pick-date': '2026-13-45' }],
+		['slot', { 'pick-slot': '<b>' }]
+	] as const)('ignores a crafted %s', async (action, field) => {
+		const { event } = postEvent('/', { ...order, ...field }, undefined, api(json(201, {})));
+
+		await expect(run(action, event)).resolves.toMatchObject({
+			values: { date: '2026-11-28', slotStart: '09:30', quantities: { [rye.id]: 2 } }
+		});
 	});
 });

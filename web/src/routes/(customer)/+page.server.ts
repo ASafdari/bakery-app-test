@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { z } from 'zod';
 import { bookingDates, dayState, todayIn, type Slot } from '#lib/order/booking.ts';
 import { orderApiErrors, orderFrom, step, valuesFrom, type OrderErrors, type OrderValues } from '#lib/schemas/order.ts';
 import { apiClient } from '#lib/server/api.ts';
@@ -14,6 +15,11 @@ type OrderResult = {
 };
 const answer = (r: OrderResult) => r;
 
+// The no-JavaScript day and time buttons; anything else leaves the form as it was. Reserve checks everything again.
+const pickDate = z.iso.date();
+const pickSlot = z.string().regex(/^\d{2}:\d{2}$/);
+const pickStep = z.string().regex(/^[0-9a-f-]{36}:-?1$/);
+
 const unavailable = 'The bakery’s ordering service is not answering. Try again in a moment.';
 
 /** The menu, today's hours and every offered day's slots: picking a day needs no further request (AC-001, AC-002). */
@@ -26,7 +32,12 @@ export const load: PageServerLoad = async (event) => {
 	const dates = bookingDates(todayIn(bakery.timeZone, new Date()));
 	const slotLists = await Promise.all(dates.map((date) => api.GET('/api/slots', { params: { query: { date } } })));
 	const slots: Record<string, Slot[]> = {};
-	dates.forEach((date, i) => (slots[date] = slotLists[i]?.data ?? []));
+	for (const [i, date] of dates.entries()) {
+		const list = slotLists[i]?.data;
+		// A missing list would show an open day as "Closed": say the service is down instead.
+		if (!list) error(502, unavailable);
+		slots[date] = list;
+	}
 
 	return {
 		products: products.data,
@@ -71,7 +82,8 @@ export const actions: Actions = {
 			);
 		if (code === 'ordering.slot_full')
 			return fail(409, answer({ values: { ...values, slotStart: '' }, slotTaken: values.slotStart }));
-		// The day closed or passed its cutoff since the page loaded: the reloaded days show why (order-06).
+		// The day closed or passed its cutoff since the page loaded: the reloaded days show why (order-06). With
+		// JavaScript the page reloads its data on a refused order (#lib/order/enhance.ts).
 		if (response.status === 409) return fail(409, answer({ values: { ...values, date: '', slotStart: '' } }));
 		if (response.status === 429) return fail(429, answer({ values, rateLimited: true }));
 		return fail(503, answer({ values, sendFailed: true }));
@@ -80,17 +92,23 @@ export const actions: Actions = {
 	// Without JavaScript each stepper, day and time button posts here and the page comes back with the choice made.
 	step: async (event) => {
 		const form = await event.request.formData();
-		const [id = '', delta] = String(form.get('step') ?? '').split(':');
-		const product = (await menu(event)).find((p) => p.id === id);
 		const values = valuesFrom(form);
+		const choice = pickStep.safeParse(form.get('step'));
+		if (!choice.success) return answer({ values });
+		const [id, delta] = choice.data.split(':');
+		const product = (await menu(event)).find((p) => p.id === id);
 		return answer({ values: product ? step(values, product, delta === '-1' ? -1 : 1) : values });
 	},
 	day: async (event) => {
 		const form = await event.request.formData();
-		return answer({ values: { ...valuesFrom(form), date: String(form.get('pick-date') ?? ''), slotStart: '' } });
+		const values = valuesFrom(form);
+		const date = pickDate.safeParse(form.get('pick-date'));
+		return answer({ values: date.success ? { ...values, date: date.data, slotStart: '' } : values });
 	},
 	slot: async (event) => {
 		const form = await event.request.formData();
-		return answer({ values: { ...valuesFrom(form), slotStart: String(form.get('pick-slot') ?? '') } });
+		const values = valuesFrom(form);
+		const slot = pickSlot.safeParse(form.get('pick-slot'));
+		return answer({ values: slot.success ? { ...values, slotStart: slot.data } : values });
 	}
 };

@@ -21,7 +21,9 @@
 	}
 
 	# Counter live updates go straight to the API (ADR 0004).
-	handle /live /live/* {
+	# handle takes one matcher, so both paths go in a named one.
+	@live path /live /live/*
+	handle @live {
 		reverse_proxy api:8080
 	}
 

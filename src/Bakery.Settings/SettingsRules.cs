@@ -1,4 +1,3 @@
-using System.Net.Mail;
 using Bakery.SharedKernel;
 
 namespace Bakery.Settings;
@@ -9,7 +8,7 @@ internal static class SettingsRules
     public const int NameMaxLength = 80;
     public const int AddressMaxLength = 200;
     public const int PhoneMaxLength = 30;
-    public const int EmailMaxLength = 254;
+    public const int EmailMaxLength = EmailAddresses.MaxLength;
     public const int PrivacyNoticeMaxLength = 5000;
 
     public static Result<SettingsInput> Validate(SettingsInput input)
@@ -29,7 +28,7 @@ internal static class SettingsRules
         MaxLength(fields, "phone", clean.Phone, PhoneMaxLength);
         MaxLength(fields, "privacyNotice", clean.PrivacyNotice, PrivacyNoticeMaxLength);
 
-        if (clean.SenderEmail.Length > 0 && !IsEmail(clean.SenderEmail))
+        if (clean.SenderEmail.Length > 0 && !EmailAddresses.IsValid(clean.SenderEmail))
         {
             fields["senderEmail"] = ["Enter a full email address, like orders@example.com."];
         }
@@ -65,10 +64,6 @@ internal static class SettingsRules
             fields[field] = ["Choose one of the listed formats."];
         }
     }
-
-    private static bool IsEmail(string value) =>
-        value.Length <= EmailMaxLength && MailAddress.TryCreate(value, out var address) && address.Address == value
-        && address.Host.Contains('.', StringComparison.Ordinal);
 
     private static bool IsTimeZone(string id) =>
         id.Length > 0 && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) && zone.HasIanaId;

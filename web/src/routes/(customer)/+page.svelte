@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
+	import { refreshOnFailure } from '#lib/order/enhance.ts';
 	import CustomerShell from '#lib/components/order/CustomerShell.svelte';
 	import OrderForm from '#lib/components/order/OrderForm.svelte';
 	import { formatTime } from '#lib/format.ts';
 
 	let { data, form } = $props();
 	const today = $derived(data.schedule.today);
+	const afterSubmit = refreshOnFailure(invalidateAll);
+	const reserve = (form: HTMLFormElement) => enhance(form, afterSubmit);
 </script>
 
 <svelte:head><title>Reserve your bread · {data.bakery.name}</title></svelte:head>
@@ -29,7 +33,7 @@
 			slotTaken={form?.slotTaken}
 			sendFailed={form?.sendFailed ?? false}
 			rateLimited={form?.rateLimited ?? false}
-			{enhance}
+			enhance={reserve}
 		/>
 	{/key}
 </CustomerShell>

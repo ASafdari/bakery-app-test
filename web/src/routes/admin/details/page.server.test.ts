@@ -49,6 +49,22 @@ describe('details action', () => {
 		});
 	});
 
+	it('explains on the time zone why it can’t change while orders are reserved (AC-028)', async () => {
+		const message = "2 reserved orders are after today. Change the time zone once they've been collected or cancelled.";
+		const problem = { status: 409, code: 'settings.time_zone_locked', detail: message };
+		const { event } = postEvent(
+			'/admin/details',
+			{ ...details, timeZone: 'Europe/London' },
+			settings,
+			json(409, problem)
+		);
+
+		await expect(save(event)).resolves.toMatchObject({
+			status: 409,
+			data: { errors: { timeZone: message }, values: { timeZone: 'Europe/London' } }
+		});
+	});
+
 	it('refuses a session without the settings permission', async () => {
 		const { event, fetch } = postEvent('/admin/details', details, owner(['admin.schedule']), json(200, details));
 

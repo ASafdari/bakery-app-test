@@ -5,7 +5,9 @@ COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/ src/
 RUN dotnet publish src/Bakery.Migrator/Bakery.Migrator.csproj -c Release -o /app -p:RestoreLockedMode=true
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0.15-noble-chiseled@sha256:d7841dcba3234bd757f835cdaf03de1cae42b301e7f19677cd87a7bbc2064b27
+# aspnet, not runtime: the module projects reference Microsoft.AspNetCore.App and the migrator inherits it.
+# Same pinned image as src/Bakery.Api/Dockerfile.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra@sha256:34effe1dcde0312696c4d45bcb8782f8b3f8dbc7b05510e4c80b3d7ba23252b6
 WORKDIR /app
 COPY --from=build /app .
 COPY web/migrations/ /migrations/web/

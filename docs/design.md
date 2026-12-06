@@ -102,6 +102,7 @@ token and a permission.
 | `GET /products` | anonymous (public menu) | — | `ProductDto[]` (on sale only) | — |
 | `GET /slots?date=` | anonymous | ISO date | `SlotDto[]` {start, remaining, state: open/full/closed/too_late} | `scheduling.out_of_window` |
 | `GET /settings/public` | anonymous | — | `PublicSettingsDto` | — |
+| `GET /schedule/public` | anonymous (order page header, cancel-until) | — | `PublicScheduleDto` {cutoffDayBefore, today: {opens, closes} \| null} | — |
 | `POST /orders` | anonymous, rate limited | `PlaceOrderRequest` {lines[{productId, quantity}], date, slotStart, name, email, phone?} | 201 `PlacedOrderDto` {orderId, code, confirmationToken} | `ordering.validation`, `ordering.slot_full`, `ordering.cutoff_passed`, `ordering.day_closed`, `ordering.quantity_over_max`, `ordering.product_unavailable` |
 | `GET /orders/{id}/confirmation?t=` | anonymous, needs the confirmation token | — | `ConfirmationDto` | `ordering.not_found` (also for a wrong token) |
 | `GET /cancel?t=` | anonymous, needs the cancel token | — | `CancelPreviewDto` {canCancel, cutoff, order} | `cancel.invalid_link` |
@@ -116,7 +117,7 @@ token and a permission.
 | `/admin/products` CRUD | `admin.catalog` | `ProductInput` {name, description?, price: string, maxPerOrder, onSale} | `ProductDto` | `catalog.validation`, `catalog.not_found` |
 | `/admin/schedule` GET/PUT | `admin.schedule` | `ScheduleInput` | `ScheduleDto` | `scheduling.validation` |
 | `/admin/closed-dates` GET/POST/DELETE | `admin.schedule` | {date, note?} | `ClosedDateDto` (+ affected orders from Ordering) | `scheduling.validation` |
-| `/admin/settings` GET/PUT | `admin.settings` | `SettingsInput` | `SettingsDto` | `settings.validation`, `settings.time_zone_locked` |
+| `/admin/settings` GET/PUT | `admin.settings` | `SettingsInput` | `SettingsDto` | `settings.validation`, `settings.time_zone_locked` (409, whole save refused) |
 | `/admin/orders?q=` | `admin.orders` | — | `AdminOrderDto[]` (email status included) | — |
 | `POST /admin/orders/erase` | `admin.orders` | {orderCode? , email?, phone?} | {erasedOrders} | `ordering.not_found` |
 | `POST /admin/staff-sessions/revoke` | `admin.staff` | — | {revokedSessions} | `staff.idp_unavailable` |
@@ -260,7 +261,29 @@ value or an `Error(string Code, string Message, IReadOnlyDictionary<string,strin
        (INSERT … ON CONFLICT DO NOTHING first) → 0 rows ⇒ Fail(ordering.slot_full)
     → INSERT order + lines (name, price snapshot) + outbox(OrderPlaced) → NOTIFY orders_changed → COMMIT
   ```
-- **Seams:** none new.
+- **Seams:** none new in the design; one added by the decision below (`IFutureOrders`).
+- **Rules (repo owner, 2026-12-06; spec and design left them open):**
+  - AC-028: Settings can't reference Ordering (Ordering → Scheduling → Settings would make a
+    cycle). Settings declares `IFutureOrders` (count of reserved orders after today);
+    Ordering's `FutureOrders` implements it; `Bakery.Api` registers it.
+  - Rate limit (Q2): `/api` isn't exposed through Caddy, so the API only sees the BFF's
+    address. The BFF takes the client address from Caddy's `X-Forwarded-For`
+    (adapter-node `ADDRESS_HEADER`, `XFF_DEPTH`) and sends it to the API as
+    `X-Forwarded-For`; the API's `RateLimiter` partitions on it.
+  - Phone (AC-006): optional; when given, at most 30 characters of digits, spaces,
+    `+ - ( ) .`, with at least 6 digits.
+  - QS-007: e2e runs an axe scan (`@axe-core/playwright` 4.14.1, dev only, approved).
+  - Order page header and cancel-until text (approved order-01…08) need opening hours and
+    the cutoff: new anonymous `GET /api/schedule/public` → `PublicScheduleDto`
+    {cutoffDayBefore, today: {opens, closes} | null}.
+  - AC-028: a save that changes the time zone while reserved orders exist after today is
+    refused whole (409 `settings.time_zone_locked`, with the count); nothing is saved.
+    Saves that keep the time zone are never blocked.
+  - Rate limit hit (429): the order page shows the order-07 alert with "Too many orders from
+    this connection. Try again in a few minutes. Nothing was reserved."; the form keeps its values.
+  - Slots: `GET /api/slots` stays in Scheduling; remaining counts come through a seam
+    Scheduling declares (`IBookedSlots`), implemented by Ordering's `SlotCounters`
+    (same reason as `IFutureOrders`).
 
 ### Slice 4: confirmation email and the "email not sent" flag (AC-007, AC-008)
 - **Types and signatures:**

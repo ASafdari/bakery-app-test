@@ -73,6 +73,9 @@ services:
       PORT: "3000"
       DATABASE_URL: postgres://bakery_web:${BAKERY_WEB_PASSWORD}@postgres:5432/bakery
       API_URL: http://api:8080
+      # The customer's address, for the API's order rate limit: Caddy sets X-Forwarded-For and drops a client's own.
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: "1"
       OIDC_ISSUER: ${PUBLIC_ORIGIN}/auth/realms/bakery
       OIDC_INTERNAL_URL: http://keycloak:8080/auth/realms/bakery
       OIDC_COUNTER_CLIENT_ID: bakery-counter

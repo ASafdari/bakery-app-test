@@ -15,11 +15,19 @@ export const owner = (permissions: string[]): Session => ({
 export const json = (status: number, body: unknown) =>
 	new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-/** A POST of `form` to `path`; the API answers `api` (or throws it, for a dropped connection). */
-export function postEvent(path: string, form: Record<string, string>, session: Session, api: Response | Error) {
+type Api = Response | Error | ((request: Request) => Response | Error);
+
+/**
+ * A POST of `form` to `path` from a customer at 203.0.113.7. The API answers `api`: one response, an error it
+ * throws (a dropped connection), or a function answering each request.
+ */
+export function postEvent(path: string, form: Record<string, string>, session: Session | undefined, api: Api) {
 	const fetch = vi.fn<(r: Request) => Promise<Response>>();
-	if (api instanceof Error) fetch.mockRejectedValue(api);
-	else fetch.mockResolvedValue(api);
+	fetch.mockImplementation(async (request) => {
+		const answer = typeof api === 'function' ? api(request) : api;
+		if (answer instanceof Error) throw answer;
+		return answer.clone();
+	});
 	const body = new FormData();
 	for (const [k, v] of Object.entries(form)) body.set(k, v);
 	return {
@@ -30,14 +38,15 @@ export function postEvent(path: string, form: Record<string, string>, session: S
 			// openapi-fetch only ever calls fetch(Request), which is the one signature the mock implements.
 			fetch: fetch as unknown as typeof globalThis.fetch,
 			locals: { session },
-			params: {}
+			params: {},
+			getClientAddress: () => '203.0.113.7'
 		}
 	};
 }
 
-/** The request the action sent to the API (openapi-fetch passes one Request to fetch). */
-export function sent(fetch: { mock: { calls: [Request][] } }): Request {
-	const call = fetch.mock.calls[0];
-	if (!call) throw new Error('the API was not called');
+/** The request the action sent to the API (openapi-fetch passes one Request to fetch); the first, or the one to `path`. */
+export function sent(fetch: { mock: { calls: [Request][] } }, path?: string): Request {
+	const call = path ? fetch.mock.calls.find(([r]) => new URL(r.url).pathname === path) : fetch.mock.calls[0];
+	if (!call) throw new Error(`the API was not called${path ? ` at ${path}` : ''}`);
 	return call[0];
 }

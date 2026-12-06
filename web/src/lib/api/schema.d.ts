@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/schedule/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPublicSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/public": {
         parameters: {
             query?: never;
@@ -60,6 +76,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetPublicSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlaceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetOrderConfirmation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -178,12 +226,41 @@ export interface components {
             date: string;
             note: null | string;
         };
+        ConfirmationDto: {
+            code: string;
+            status: components["schemas"]["OrderStatus"];
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            slotStart: string;
+            email: string;
+            lines: components["schemas"]["ConfirmationLineDto"][];
+            /** Format: int32 */
+            totalCents: number;
+            /** Format: date */
+            cancelUntilDate: string;
+            /** Format: time */
+            cancelUntilTime: string;
+        };
+        ConfirmationLineDto: {
+            name: string;
+            /** Format: int32 */
+            unitPriceCents: number;
+            /** Format: int32 */
+            quantity: number;
+        };
         DayHours: {
             day: components["schemas"]["DayOfWeek"];
             /** Format: time */
             opens: null | string;
             /** Format: time */
             closes: null | string;
+        };
+        DayHoursDto: {
+            /** Format: time */
+            opens: string;
+            /** Format: time */
+            closes: string;
         };
         /** @enum {unknown} */
         DayOfWeek: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
@@ -198,9 +275,33 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        LineRequest: {
+            /** Format: uuid */
+            productId: string;
+            /** Format: int32 */
+            quantity: number;
+        };
         MeResponse: {
             subject: string;
             permissions: string[];
+        };
+        /** @enum {unknown} */
+        OrderStatus: "reserved" | "collected" | "no_show" | "cancelled";
+        PlacedOrderDto: {
+            /** Format: uuid */
+            orderId: string;
+            code: string;
+            confirmationToken: string;
+        };
+        PlaceOrderRequest: {
+            lines: components["schemas"]["LineRequest"][];
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            slotStart: string;
+            name: string;
+            email: string;
+            phone: null | string;
         };
         ProblemDetails: {
             type?: null | string;
@@ -228,6 +329,11 @@ export interface components {
             /** Format: int32 */
             maxPerOrder: number;
             onSale: boolean;
+        };
+        PublicScheduleDto: {
+            /** Format: time */
+            cutoffDayBefore: string;
+            today: null | components["schemas"]["DayHoursDto"];
         };
         PublicSettingsDto: {
             bakeryName: string;
@@ -368,6 +474,26 @@ export interface operations {
             };
         };
     };
+    GetPublicSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicScheduleDto"];
+                };
+            };
+        };
+    };
     GetPublicSettings: {
         parameters: {
             query?: never;
@@ -384,6 +510,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicSettingsDto"];
+                };
+            };
+        };
+    };
+    PlaceOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacedOrderDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetOrderConfirmation: {
+        parameters: {
+            query?: {
+                t?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmationDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

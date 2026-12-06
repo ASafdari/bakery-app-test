@@ -61,7 +61,7 @@ public sealed partial class PlaceOrderHandler(OrderingDbContext db, CatalogServi
             return Rejected(new Error("ordering.slot_full", "That pickup time just filled up. Choose another.", ErrorKind.Conflict));
         }
 
-        var token = OrderToken.New();
+        var token = LinkToken.New();
         var now = time.GetUtcNow();
         var row = new OrderRow
         {
@@ -101,7 +101,7 @@ public sealed partial class PlaceOrderHandler(OrderingDbContext db, CatalogServi
         await tx.CommitAsync(ct);
 
         LogOrderPlaced(row.Id, row.Code);
-        return Result<PlacedOrderDto>.Ok(new PlacedOrderDto(row.Id, row.Code, token.Value));
+        return Result<PlacedOrderDto>.Ok(new PlacedOrderDto(row.Id, row.Code, token.Token));
     }
 
     /// <summary>

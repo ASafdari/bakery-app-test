@@ -26,7 +26,7 @@ public sealed class OrderConfirmations(OrderingDbContext db, ScheduleService sch
                 Lines = o.Lines.OrderBy(l => l.LineNo).Select(l => new ConfirmationLineDto(l.ProductName, l.UnitPriceCents, l.Quantity)).ToList(),
             })
             .SingleOrDefaultAsync(ct);
-        if (order is null || !OrderToken.Matches(token ?? "", order.ConfirmationTokenHash))
+        if (order is null || !LinkToken.Matches(token ?? "", order.ConfirmationTokenHash))
         {
             return Result<ConfirmationDto>.Fail(NotFound);
         }

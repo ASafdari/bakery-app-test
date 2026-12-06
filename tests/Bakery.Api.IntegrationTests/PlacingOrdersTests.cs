@@ -40,7 +40,7 @@ public sealed class PlacingOrdersTests(PostgresFixture postgres) : IClassFixture
         await Shop.SetWeek(_api, Shop.Week(), Ct);
         var placed = await Place(Shop.Order(await Shop.AddBread(_api, Ct)));
 
-        var wrongToken = await _api.CreateClient().GetAsync(ConfirmationUri(placed.OrderId, OrderToken.New().Value), Ct);
+        var wrongToken = await _api.CreateClient().GetAsync(ConfirmationUri(placed.OrderId, LinkToken.New().Token), Ct);
         var noOrder = await _api.CreateClient().GetAsync(ConfirmationUri(Guid.NewGuid(), placed.ConfirmationToken), Ct);
 
         await AssertProblem(wrongToken, HttpStatusCode.NotFound, "ordering.not_found");
